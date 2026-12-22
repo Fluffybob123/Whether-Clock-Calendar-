@@ -39,6 +39,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- "Use my location" in Weather. Android has no location permission by
+         default, so the WebView cannot ask without these. Capacitor asks for
+         them at runtime the first time the page requests the current position. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <!-- Phone alerts for alarms and task reminders while the app is closed.
          The local notifications plugin also declares these in its own manifest.
          USE_EXACT_ALARM keeps alarm and reminder times exact on Android 13 and

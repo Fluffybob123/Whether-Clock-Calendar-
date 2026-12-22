@@ -36,7 +36,7 @@ type SearchState = 'idle' | 'loading' | 'success' | 'error';
 
 function locationErrorMessage(error: GeolocationPositionError): string {
   if (error.code === 1) {
-    return 'Location access is blocked. Allow location access in your browser, then try again.';
+    return 'Location access is blocked. Allow location access for Whether in your browser or phone settings, then try again.';
   }
   if (error.code === 2) {
     return 'Your location is not available right now. Try again, or search for a city.';
@@ -142,7 +142,7 @@ export function PlaceDialog({
   function locateMe(): void {
     setError(null);
     if (!canLocate) {
-      setError('This browser cannot share your location. Search for a city instead.');
+      setError('This device cannot share your location. Search for a city instead.');
       return;
     }
     setLocating(true);
@@ -178,7 +178,7 @@ export function PlaceDialog({
       ? 'Use my location'
       : 'Location is not available here';
   const locatingHint = locating
-    ? 'Allow location access if your browser asks.'
+    ? 'Allow location access when asked.'
     : canLocate
       ? 'Save the weather where you are now.'
       : 'Search for a city instead.';
