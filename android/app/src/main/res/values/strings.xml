@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Whether</string>
+    <string name="title_activity_main">Whether</string>
+    <string name="package_name">com.whether.app</string>
+    <string name="custom_url_scheme">com.whether.app</string>
+</resources>
