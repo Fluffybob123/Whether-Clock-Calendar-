@@ -1,17 +1,25 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
+  AlarmClock,
   Bell,
   CalendarDays,
   ChevronDown,
   CircleAlert,
   Clock,
   Cloud,
+  Link2,
   Repeat2,
   StickyNote,
+  Timer,
   Trash2,
+  Unlink,
   X,
 } from 'lucide-react';
-import type { CalendarEvent, EventDraft, RepeatRule } from './types';
+import type { CalendarEvent, EventDraft, EventLinkKind, RepeatRule } from './types';
+import { useClockTools } from '../clock/ClockToolsProvider';
+import { useTasks } from '../tasks/TasksProvider';
+import { useCalendarLinks } from '../links/CalendarLinksProvider';
+import { LINK_MESSAGES } from '../links/linkSync';
 import { daysBetween, isDateKey, isTimeValue, toLocalDateKey } from './dateUtils';
 import { REPEAT_OPTIONS } from './recurrence';
 import { MAX_REMINDERS, REMINDER_OPTIONS } from './reminders';
@@ -22,7 +30,7 @@ interface EventDialogProps {
   initialDate: string;
   now: Date;
   onClose: () => void;
-  onSave: (draft: EventDraft, id?: string) => Promise<string | null>;
+  onSave: (draft: EventDraft, id?: string, pendingLink?: EventLinkKind | null) => Promise<string | null>;
   onDelete: (id: string) => Promise<string | null>;
 }
 
@@ -59,6 +67,9 @@ export function EventDialog({
   const isEditing = mode === 'edit' && event !== undefined;
   const isGoogleEvent = event?.source === 'google';
   const defaultTimes = getDefaultTimes(initialDate, now);
+  const { alarms, timers } = useClockTools();
+  const { tasks } = useTasks();
+  const links = useCalendarLinks();
 
   const [title, setTitle] = useState(event?.title ?? '');
   const [date, setDate] = useState(event?.date ?? initialDate);
@@ -70,6 +81,8 @@ export function EventDialog({
   const [reminders, setReminders] = useState<number[]>(event?.reminders ?? [10]);
   const [notes, setNotes] = useState(event?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [pendingLink, setPendingLink] = useState<EventLinkKind | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
 
@@ -161,6 +174,11 @@ export function EventDialog({
       setError(`Choose up to ${MAX_REMINDERS} reminders.`);
       return;
     }
+    const linkKind = isEditing ? event?.link?.kind : (pendingLink ?? undefined);
+    if (linkKind === 'alarm' && (repeat === 'monthly' || repeat === 'yearly')) {
+      setError(LINK_MESSAGES.alarmRepeat);
+      return;
+    }
 
     const draft: EventDraft = {
       title: cleanTitle,
@@ -175,7 +193,7 @@ export function EventDialog({
     };
 
     setBusy('save');
-    const saveError = await onSave(draft, event?.id);
+    const saveError = await onSave(draft, event?.id, isEditing ? undefined : pendingLink);
     setBusy(null);
     if (saveError) setError(saveError);
   }
@@ -193,6 +211,46 @@ export function EventDialog({
 
   const spanDays =
     isDateKey(date) && isDateKey(endDate) && endDate >= date ? daysBetween(date, endDate) + 1 : 1;
+
+  const link = isEditing ? event?.link : undefined;
+  const linkedAlarm = link?.kind === 'alarm' ? alarms.find((item) => item.id === link.id) : undefined;
+  const linkedTask = link?.kind === 'task' ? tasks.find((item) => item.id === link.id) : undefined;
+  const linkedTimer = link?.kind === 'timer' ? timers.find((item) => item.id === link.id) : undefined;
+  let linkedText = '';
+  if (link?.kind === 'alarm') {
+    linkedText = linkedAlarm
+      ? `Linked to the alarm “${linkedAlarm.label}” at ${linkedAlarm.time}${linkedAlarm.enabled ? '' : ' (off)'}.`
+      : 'Linked to an alarm.';
+  } else if (link?.kind === 'task') {
+    linkedText = linkedTask
+      ? `Linked to the task “${linkedTask.title}”.`
+      : 'Linked to a task reminder.';
+  } else if (link?.kind === 'timer') {
+    linkedText = linkedTimer ? `Linked to the timer “${linkedTimer.label}”.` : 'Linked to a timer.';
+  }
+
+  function handleLinkAction(action: EventLinkKind): void {
+    setLinkError(null);
+    if (!isEditing) {
+      setPendingLink((current) => (current === action ? null : action));
+      return;
+    }
+    if (!event) return;
+    const failure =
+      action === 'alarm'
+        ? links.linkAlarmToEvent(event.id)
+        : action === 'task'
+          ? links.linkReminderToEvent(event.id)
+          : links.linkTimerToEvent(event.id);
+    if (failure) setLinkError(failure);
+  }
+
+  function handleUnlink(): void {
+    if (!event) return;
+    setLinkError(null);
+    const failure = links.unlinkEvent(event.id);
+    if (failure) setLinkError(failure);
+  }
 
   return (
     <dialog
@@ -401,6 +459,74 @@ export function EventDialog({
             <p className="form-hint">
               Pick up to {MAX_REMINDERS} that apply. They are saved with this event.
             </p>
+          </div>
+
+          <div className="form-field event-links" role="group" aria-labelledby="event-links-label">
+            <p className="form-label" id="event-links-label">
+              <Link2 size={15} aria-hidden="true" />
+              Alerts for this event
+            </p>
+
+            {isEditing && event && event.source !== 'local' ? (
+              <p className="form-hint">{LINK_MESSAGES.needsLocal}</p>
+            ) : isEditing && event && link ? (
+              <div className="event-links__linked">
+                <p className="event-links__status">
+                  <Link2 size={15} aria-hidden="true" />
+                  <span>{linkedText}</span>
+                </p>
+                <button
+                  type="button"
+                  className="button button--secondary event-links__unlink"
+                  onClick={handleUnlink}
+                  disabled={busy !== null}
+                >
+                  <Unlink size={15} aria-hidden="true" />
+                  Remove link
+                </button>
+                <p className="form-hint">
+                  The event and the linked item both stay. Changes to one update the other.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="event-links__actions">
+                  {(
+                    [
+                      { kind: 'alarm', label: 'Set an alarm', icon: AlarmClock },
+                      { kind: 'task', label: 'Set a reminder', icon: Bell },
+                      { kind: 'timer', label: 'Start a timer', icon: Timer },
+                    ] as const
+                  ).map(({ kind, label, icon: Icon }) => {
+                    const selected = !isEditing && pendingLink === kind;
+                    return (
+                      <button
+                        key={kind}
+                        type="button"
+                        className={`event-links__chip${selected ? ' is-selected' : ''}`}
+                        aria-pressed={isEditing ? undefined : selected}
+                        onClick={() => handleLinkAction(kind)}
+                      >
+                        <Icon size={15} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="form-hint">
+                  {isEditing
+                    ? 'Links an alarm, task reminder, or timer to this event, so a change to one updates the other.'
+                    : 'Pick one to set it when you add this event. You can also link it later.'}
+                </p>
+              </>
+            )}
+
+            {linkError && (
+              <p className="event-dialog__error event-links__error" role="alert">
+                <CircleAlert size={17} aria-hidden="true" />
+                <span>{linkError}</span>
+              </p>
+            )}
           </div>
 
           <div className="form-field">

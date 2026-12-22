@@ -1354,3 +1354,56 @@
     animation: none;
   }
 }
+
+/* ---------- Task calendar link ---------- */
+
+.task-icon-button.is-linked {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+
+.task-icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.task-card__chip--link {
+  color: var(--color-primary);
+  font-weight: 650;
+}
+
+.task-card__link-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--color-ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.task-card__link-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-muted);
+}
+
+.task-card__note-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.task-card__note-dismiss:hover {
+  background: var(--color-bg-deep);
+  color: var(--color-ink);
+}

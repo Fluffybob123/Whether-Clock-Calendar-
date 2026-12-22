@@ -13,13 +13,16 @@
     <meta name="apple-mobile-web-app-title" content="Whether" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
-      // Set the saved theme before first paint so dark mode does not flash light.
+      // Set the saved theme and text size before first paint so the page does not flash.
       try {
         var savedPreferences = JSON.parse(localStorage.getItem('whether.preferences.v1') || 'null');
         if (savedPreferences && savedPreferences.theme === 'dark') {
           document.documentElement.dataset.theme = 'dark';
           var themeColorMeta = document.querySelector('meta[name="theme-color"]');
           if (themeColorMeta) themeColorMeta.setAttribute('content', '#0e1512');
+        }
+        if (savedPreferences && savedPreferences.textSize === 'large') {
+          document.documentElement.dataset.textSize = 'large';
         }
       } catch (error) {}
     </script>

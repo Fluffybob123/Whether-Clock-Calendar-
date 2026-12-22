@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, Cloud, Eye, Lock, PencilLine, Repeat2 } from 'lucide-react';
+import { Bell, CalendarDays, Cloud, Eye, Link2, Lock, PencilLine, Repeat2 } from 'lucide-react';
 import type { CalendarEvent } from './types';
 import { formatDateRangeShort } from './dateUtils';
 import { formatReminderSummary } from './reminders';
@@ -24,7 +24,14 @@ export function EventRow({ event, dateKey, onEdit }: EventRowProps) {
   const isGoogle = event.source === 'google';
   const isExternal = event.source === 'external';
   const externalColor = event.externalColor ?? 'berry';
-  const hasMeta = multiDay || hasRepeat || hasReminders || isGoogle || isExternal;
+  const linkLabel = event.link
+    ? event.link.kind === 'alarm'
+      ? 'alarm'
+      : event.link.kind === 'task'
+        ? 'task'
+        : 'timer'
+    : null;
+  const hasMeta = multiDay || hasRepeat || hasReminders || isGoogle || isExternal || linkLabel !== null;
   const dayNumber = occurrence.dayIndex + 1;
 
   return (
@@ -34,7 +41,9 @@ export function EventRow({ event, dateKey, onEdit }: EventRowProps) {
         isExternal ? ` agenda-event--external external-color--${externalColor}` : ''
       }`}
       onClick={() => onEdit(event)}
-      aria-label={`${isExternal ? 'View' : 'Edit'} ${event.title}, ${describeOccurrenceTime(event, occurrence)}`}
+      aria-label={`${isExternal ? 'View' : 'Edit'} ${event.title}, ${describeOccurrenceTime(event, occurrence)}${
+        linkLabel ? `, linked to a${linkLabel === 'alarm' ? 'n' : ''} ${linkLabel}` : ''
+      }`}
     >
       <span className="agenda-event__time">
         {event.allDay ? (
@@ -97,6 +106,12 @@ export function EventRow({ event, dateKey, onEdit }: EventRowProps) {
               <span>
                 <Bell size={13} aria-hidden="true" />
                 {formatReminderSummary(event.reminders)}
+              </span>
+            )}
+            {linkLabel && (
+              <span className="agenda-event__link">
+                <Link2 size={13} aria-hidden="true" />
+                Linked {linkLabel}
               </span>
             )}
           </span>

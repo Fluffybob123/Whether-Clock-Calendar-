@@ -65,6 +65,19 @@ function latestOccurrenceStart(event: CalendarEvent, dateKey: string): string | 
     case 'daily':
       return dateKey;
     case 'weekly': {
+      // Alarms that repeat on chosen weekdays set repeatDays (0 = Sunday to 6 = Saturday).
+      const weekdays = event.repeatDays;
+      if (weekdays && weekdays.length > 0) {
+        let candidate = dateKey;
+        for (let step = 0; step < 7; step += 1) {
+          const jsDay = (getWeekdayIndex(candidate) + 1) % 7;
+          if (weekdays.includes(jsDay)) {
+            return candidate >= event.date ? candidate : null;
+          }
+          candidate = addDays(candidate, -1);
+        }
+        return null;
+      }
       const weekdayDelta = (getWeekdayIndex(dateKey) - getWeekdayIndex(event.date) + 7) % 7;
       const candidate = addDays(dateKey, -weekdayDelta);
       return candidate >= event.date ? candidate : null;

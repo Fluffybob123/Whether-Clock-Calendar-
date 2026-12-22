@@ -31,6 +31,11 @@ function readIso(value: unknown, fallback: string): string {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : fallback;
 }
 
+/** Reads an optional link id, for example a calendar event id. */
+function readLinkId(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 && value.length <= 80 ? value : null;
+}
+
 export interface LoadAlarmsResult {
   alarms: Alarm[];
   error: string | null;
@@ -47,6 +52,14 @@ function parseAlarm(value: unknown, nowMs: number, fallbackIso: string): Alarm |
 
   const created = readIso(createdAt, fallbackIso);
   const updated = readIso(updatedAt, created);
+  const calendarEventId = readLinkId(value.calendarEventId);
+  const rawNote = value.calendarLinkNote;
+  const calendarLinkNote =
+    typeof rawNote === 'string' && rawNote.trim() ? rawNote.trim().slice(0, 200) : null;
+  const linkFields = {
+    ...(calendarEventId ? { calendarEventId } : {}),
+    ...(calendarLinkNote ? { calendarLinkNote } : {}),
+  };
 
   if (!enabled) {
     return {
@@ -59,6 +72,7 @@ function parseAlarm(value: unknown, nowMs: number, fallbackIso: string): Alarm |
       snoozed: false,
       createdAt: created,
       updatedAt: updated,
+      ...linkFields,
     };
   }
 
@@ -78,6 +92,7 @@ function parseAlarm(value: unknown, nowMs: number, fallbackIso: string): Alarm |
     snoozed: snoozed === true && hasNextAt,
     createdAt: created,
     updatedAt: updated,
+    ...linkFields,
   };
 }
 
@@ -143,6 +158,8 @@ function parseTimer(value: unknown, fallbackIso: string): TimerItem | null {
   const created = readIso(createdAt, fallbackIso);
   const updated = readIso(updatedAt, created);
   const cleanLabelValue = cleanLabel(label, 'Timer');
+  const eventId = readLinkId(value.eventId);
+  const linkedFields = eventId ? { eventId } : {};
 
   if (timerStatus === 'running') {
     if (typeof endsAt !== 'number' || !Number.isFinite(endsAt) || endsAt <= 0) return null;
@@ -155,6 +172,7 @@ function parseTimer(value: unknown, fallbackIso: string): TimerItem | null {
       status: 'running',
       createdAt: created,
       updatedAt: updated,
+      ...linkedFields,
     };
   }
 
@@ -171,6 +189,7 @@ function parseTimer(value: unknown, fallbackIso: string): TimerItem | null {
         status: 'done',
         createdAt: created,
         updatedAt: updated,
+        ...linkedFields,
       };
     }
     return {
@@ -182,6 +201,7 @@ function parseTimer(value: unknown, fallbackIso: string): TimerItem | null {
       status: 'paused',
       createdAt: created,
       updatedAt: updated,
+      ...linkedFields,
     };
   }
 
@@ -194,6 +214,7 @@ function parseTimer(value: unknown, fallbackIso: string): TimerItem | null {
     status: 'done',
     createdAt: created,
     updatedAt: updated,
+    ...linkedFields,
   };
 }
 

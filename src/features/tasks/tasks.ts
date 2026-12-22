@@ -31,6 +31,10 @@ export interface Task {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Set when this task is shown on the calendar. */
+  calendarEventId?: string | null;
+  /** A short note, for example when a linked calendar event was deleted. */
+  calendarLinkNote?: string | null;
 }
 
 export interface TaskInput {

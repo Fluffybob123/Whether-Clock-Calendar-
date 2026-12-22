@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { AlarmClock, Bell, Pencil, Plus } from 'lucide-react';
+import { AlarmClock, Bell, CalendarCheck, CalendarPlus, Link2, Pencil, Plus, X } from 'lucide-react';
 import { isNativeApp } from '../../lib/notifications';
 import { useNow } from '../../lib/useNow';
+import { useCalendarLinks } from '../links/CalendarLinksProvider';
 import { useClockTools } from './ClockToolsProvider';
 import { AlarmDialog } from './AlarmDialog';
 import { getClockNotificationNote } from './clockNote';
@@ -19,9 +20,15 @@ export function AlarmsPanel() {
     notificationState,
     requestNotifications,
   } = useClockTools();
+  const links = useCalendarLinks();
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const now = useNow(10_000);
   const nativeApp = isNativeApp();
+
+  function toggleOnCalendar(alarmId: string, show: boolean): void {
+    setLinkError(links.setAlarmShownOnCalendar(alarmId, show));
+  }
 
   const editingAlarm =
     dialog?.mode === 'edit' ? alarms.find((alarm) => alarm.id === dialog.alarmId) : undefined;
@@ -46,6 +53,12 @@ export function AlarmsPanel() {
           Add alarm
         </button>
       </div>
+
+      {linkError ? (
+        <p className="alarm-link-error" role="alert">
+          {linkError}
+        </p>
+      ) : null}
 
       {alarms.length === 0 ? (
         <div className="tool-empty">
@@ -81,9 +94,47 @@ export function AlarmsPanel() {
                   <h4>{alarm.label}</h4>
                   <p className="alarm-card__repeat">{formatAlarmRepeat(alarm.days)}</p>
                   <p className="alarm-card__next">{describeAlarmNext(alarm, now.getTime())}</p>
+                  {alarm.calendarEventId ? (
+                    <p className="alarm-card__link">
+                      <Link2 size={13} aria-hidden="true" />
+                      On calendar
+                    </p>
+                  ) : null}
+                  {alarm.calendarLinkNote ? (
+                    <p className="alarm-card__link-note" role="status">
+                      <Link2 size={13} aria-hidden="true" />
+                      <span>{alarm.calendarLinkNote}</span>
+                      <button
+                        type="button"
+                        className="alarm-card__note-dismiss"
+                        onClick={() => links.dismissLinkNote('alarm', alarm.id)}
+                        aria-label={`Dismiss calendar note for alarm ${alarm.time}`}
+                      >
+                        <X size={13} aria-hidden="true" />
+                      </button>
+                    </p>
+                  ) : null}
                 </div>
               </div>
               <div className="alarm-card__actions">
+                <button
+                  type="button"
+                  className={`icon-button alarm-card__calendar${alarm.calendarEventId ? ' is-active' : ''}`}
+                  onClick={() => toggleOnCalendar(alarm.id, !alarm.calendarEventId)}
+                  aria-label={
+                    alarm.calendarEventId
+                      ? `Hide alarm ${alarm.time}, ${alarm.label} from calendar`
+                      : `Show alarm ${alarm.time}, ${alarm.label} on calendar`
+                  }
+                  aria-pressed={Boolean(alarm.calendarEventId)}
+                  title={alarm.calendarEventId ? 'Hide from calendar' : 'Show on calendar'}
+                >
+                  {alarm.calendarEventId ? (
+                    <CalendarCheck size={17} aria-hidden="true" />
+                  ) : (
+                    <CalendarPlus size={17} aria-hidden="true" />
+                  )}
+                </button>
                 <label className="switch">
                   <input
                     type="checkbox"

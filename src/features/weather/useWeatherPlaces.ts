@@ -14,10 +14,13 @@ export interface WeatherPlacesApi {
   places: Place[];
   selectedId: string | null;
   selectedPlace: Place | null;
+  defaultPlaceId: string | null;
+  defaultPlace: Place | null;
   storageError: string | null;
   addPlace: (place: Place) => string | null;
   removePlace: (placeId: string) => string | null;
   selectPlace: (placeId: string) => string | null;
+  setDefaultPlace: (placeId: string) => string | null;
   dismissStorageError: () => void;
 }
 
@@ -53,7 +56,9 @@ export function useWeatherPlaces(): WeatherPlacesApi {
     const places = exists
       ? current.places.map((item) => (item.id === place.id ? place : item))
       : [...current.places, place];
-    return commit({ places, selectedId: place.id });
+    // The first saved place becomes the default. Later places keep the current default.
+    const defaultPlaceId = current.defaultPlaceId ?? place.id;
+    return commit({ places, selectedId: place.id, defaultPlaceId });
   }
 
   function removePlace(placeId: string): string | null {
@@ -65,27 +70,43 @@ export function useWeatherPlaces(): WeatherPlacesApi {
       current.selectedId === placeId
         ? (places[Math.min(index, places.length - 1)]?.id ?? null)
         : current.selectedId;
-    return commit({ places, selectedId });
+    const defaultPlaceId =
+      current.defaultPlaceId === placeId
+        ? (selectedId ?? places[0]?.id ?? null)
+        : current.defaultPlaceId;
+    return commit({ places, selectedId, defaultPlaceId });
   }
 
   function selectPlace(placeId: string): string | null {
     const current = stateRef.current;
     if (current.selectedId === placeId) return null;
     if (!current.places.some((item) => item.id === placeId)) return null;
-    return commit({ places: current.places, selectedId: placeId });
+    return commit({ ...current, selectedId: placeId });
+  }
+
+  function setDefaultPlace(placeId: string): string | null {
+    const current = stateRef.current;
+    if (!current.places.some((item) => item.id === placeId)) return null;
+    if (current.defaultPlaceId === placeId) return null;
+    return commit({ ...current, defaultPlaceId: placeId });
   }
 
   const selectedPlace =
     state.places.find((item) => item.id === state.selectedId) ?? state.places[0] ?? null;
+  const defaultPlace =
+    state.places.find((item) => item.id === state.defaultPlaceId) ?? selectedPlace;
 
   return {
     places: state.places,
     selectedId: state.selectedId,
     selectedPlace,
+    defaultPlaceId: state.defaultPlaceId,
+    defaultPlace,
     storageError,
     addPlace,
     removePlace,
     selectPlace,
+    setDefaultPlace,
     dismissStorageError: () => setStorageError(null),
   };
 }

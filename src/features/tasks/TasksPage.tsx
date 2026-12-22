@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bell,
+  CalendarCheck,
   CalendarClock,
+  CalendarPlus,
   Check,
+  Link2,
   ListChecks,
   Pencil,
   Plus,
@@ -12,6 +15,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
+import { useCalendarLinks } from '../links/CalendarLinksProvider';
 import { PageHeader } from '../../components/PageHeader';
 import { isNativeApp, type NotificationState } from '../../lib/notifications';
 import { useNow } from '../../lib/useNow';
@@ -76,6 +80,7 @@ export function TasksPage() {
     notificationState,
     requestNotifications,
   } = useTasks();
+  const links = useCalendarLinks();
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [listFilter, setListFilter] = useState('all');
   const [actionError, setActionError] = useState<string | null>(null);
@@ -301,6 +306,12 @@ export function TasksPage() {
                               Reminder
                             </span>
                           ) : null}
+                          {task.calendarEventId ? (
+                            <span className="task-card__chip task-card__chip--link">
+                              <Link2 size={13} aria-hidden="true" />
+                              On calendar
+                            </span>
+                          ) : null}
                           {task.done ? (
                             <span className="task-card__chip">
                               <Check size={13} aria-hidden="true" />
@@ -308,8 +319,45 @@ export function TasksPage() {
                             </span>
                           ) : null}
                         </div>
+                        {task.calendarLinkNote ? (
+                          <p className="task-card__link-note" role="status">
+                            <Link2 size={13} aria-hidden="true" />
+                            <span>{task.calendarLinkNote}</span>
+                            <button
+                              type="button"
+                              className="task-card__note-dismiss"
+                              onClick={() => links.dismissLinkNote('task', task.id)}
+                              aria-label={`Dismiss calendar note for ${task.title}`}
+                            >
+                              <X size={13} aria-hidden="true" />
+                            </button>
+                          </p>
+                        ) : null}
                       </div>
                       <div className="task-card__actions">
+                        <button
+                          type="button"
+                          className={`task-icon-button${task.calendarEventId ? ' is-linked' : ''}`}
+                          aria-label={
+                            task.calendarEventId
+                              ? `Hide ${task.title} from calendar`
+                              : `Show ${task.title} on calendar`
+                          }
+                          aria-pressed={Boolean(task.calendarEventId)}
+                          title={task.calendarEventId ? 'Hide from calendar' : 'Show on calendar'}
+                          disabled={task.done && !task.calendarEventId}
+                          onClick={() =>
+                            setActionError(
+                              links.setTaskShownOnCalendar(task.id, !task.calendarEventId),
+                            )
+                          }
+                        >
+                          {task.calendarEventId ? (
+                            <CalendarCheck size={16} aria-hidden="true" />
+                          ) : (
+                            <CalendarPlus size={16} aria-hidden="true" />
+                          )}
+                        </button>
                         <button
                           type="button"
                           className="task-icon-button"

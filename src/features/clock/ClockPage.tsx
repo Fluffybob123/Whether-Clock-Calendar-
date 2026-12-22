@@ -13,6 +13,7 @@ import { usePageTitle } from '../../lib/usePageTitle';
 import { AnalogClock } from './AnalogClock';
 import { CityPickerDialog } from './CityPickerDialog';
 import { ClockTools } from './ClockTools';
+import { MeetingPlanner } from './MeetingPlanner';
 import { FEATURED_CITIES, type City } from './cities';
 import { useWorldClocks } from './useWorldClocks';
 import { WorldClockCard } from './WorldClockCard';
@@ -28,7 +29,7 @@ export function ClockPage() {
   const timeZoneAbbreviation = getTimeZoneAbbreviation(now);
   const [hours, minutes, seconds] = formatClock(now, { seconds: true }).split(':');
 
-  const { cities, savedIds, storageError, addCity, removeCity, dismissStorageError } =
+  const { cities, savedIds, storageError, addCity, removeCity, moveCity, dismissStorageError } =
     useWorldClocks();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -55,6 +56,11 @@ export function ClockPage() {
   function handleRemove(city: City): void {
     const failure = removeCity(city.id);
     if (!failure) showToast(`${city.name} removed.`);
+  }
+
+  function handleMove(city: City, direction: -1 | 1): void {
+    const failure = moveCity(city.id, direction);
+    if (!failure) showToast(`${city.name} moved ${direction < 0 ? 'earlier' : 'later'}.`);
   }
 
   const worldSummary =
@@ -173,12 +179,22 @@ export function ClockPage() {
           </div>
         ) : (
           <div className="world-grid">
-            {cities.map((city) => (
-              <WorldClockCard key={city.id} city={city} now={now} onRemove={handleRemove} />
+            {cities.map((city, index) => (
+              <WorldClockCard
+                key={city.id}
+                city={city}
+                now={now}
+                index={index}
+                total={cities.length}
+                onMove={handleMove}
+                onRemove={handleRemove}
+              />
             ))}
           </div>
         )}
       </section>
+
+      <MeetingPlanner cities={cities} />
 
       {pickerOpen && (
         <CityPickerDialog

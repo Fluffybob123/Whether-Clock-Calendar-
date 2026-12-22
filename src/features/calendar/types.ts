@@ -60,6 +60,14 @@ export interface GoogleLink {
   recurringEventId?: string;
 }
 
+/** Link between an alarm, task, or timer and the event that shows it on the calendar. */
+export type EventLinkKind = 'alarm' | 'task' | 'timer';
+
+export interface EventLink {
+  kind: EventLinkKind;
+  id: string;
+}
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -80,6 +88,10 @@ export interface CalendarEvent {
   syncState?: EventSyncState;
   google?: GoogleLink;
   external?: ExternalLink;
+  /** Set when an alarm, task, or timer is linked to this event. */
+  link?: EventLink;
+  /** Weekdays (0 = Sunday) for a weekly event that repeats on chosen days. */
+  repeatDays?: number[];
   /** Display-only fields set when external events are merged for the views. */
   externalColor?: CalendarColorId;
   externalCalendarName?: string;
@@ -99,6 +111,6 @@ export type EventDraft = Pick<
   | 'repeat'
   | 'reminders'
   | 'notes'
->;
+> & { repeatDays?: number[] };
 
 export type ViewMode = 'day' | 'week' | 'month' | 'list';

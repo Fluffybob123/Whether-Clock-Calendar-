@@ -24,8 +24,11 @@ import { MAX_WEATHER_PLACES } from './weatherStorage';
 
 interface PlaceDialogProps {
   places: Place[];
+  /** The place that opens on Today and when Weather opens. Shown with a Default tag. */
+  defaultPlaceId?: string | null;
   onAdd: (place: Place) => string | null;
   onRemove: (placeId: string) => string | null;
+  onSetDefault?: (placeId: string) => string | null;
   onClose: () => void;
 }
 
@@ -44,7 +47,14 @@ function locationErrorMessage(error: GeolocationPositionError): string {
   return 'Your location could not be found. Try again, or search for a city.';
 }
 
-export function PlaceDialog({ places, onAdd, onRemove, onClose }: PlaceDialogProps) {
+export function PlaceDialog({
+  places,
+  defaultPlaceId = null,
+  onAdd,
+  onRemove,
+  onSetDefault,
+  onClose,
+}: PlaceDialogProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
   const [searchState, setSearchState] = useState<SearchState>('idle');
@@ -269,13 +279,17 @@ export function PlaceDialog({ places, onAdd, onRemove, onClose }: PlaceDialogPro
                 <p className="place-dialog__count">Saved places</p>
                 <ul className="place-results">
                   {places.map((place) => (
-                    <li key={place.id}>
+                    <li key={place.id} className="place-saved-row">
                       <button
                         type="button"
                         className="place-option is-saved"
                         onClick={() => removeSaved(place)}
                         aria-pressed="true"
-                        aria-label={`Remove ${formatPlaceLabel(place)} from saved places`}
+                        aria-label={
+                          place.id === defaultPlaceId
+                            ? `Default place. Remove ${formatPlaceLabel(place)} from saved places`
+                            : `Remove ${formatPlaceLabel(place)} from saved places`
+                        }
                       >
                         <span className="place-option__icon" aria-hidden="true">
                           {place.source === 'location' ? (
@@ -285,7 +299,12 @@ export function PlaceDialog({ places, onAdd, onRemove, onClose }: PlaceDialogPro
                           )}
                         </span>
                         <span className="place-option__text">
-                          <span className="place-option__name">{place.name}</span>
+                          <span className="place-option__name">
+                            {place.name}
+                            {place.id === defaultPlaceId && (
+                              <span className="place-option__default">Default</span>
+                            )}
+                          </span>
                           <span className="place-option__meta">{formatPlaceRegion(place)}</span>
                         </span>
                         <span className="place-option__action">
@@ -293,12 +312,23 @@ export function PlaceDialog({ places, onAdd, onRemove, onClose }: PlaceDialogPro
                           Saved
                         </span>
                       </button>
+                      {place.id !== defaultPlaceId && onSetDefault && (
+                        <button
+                          type="button"
+                          className="place-default-button"
+                          onClick={() => setError(onSetDefault(place.id))}
+                          aria-label={`Make ${formatPlaceLabel(place)} the default place`}
+                        >
+                          Make default
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
                 <p className="place-dialog__hint-text">
-                  Choose a saved place again to remove it. Type two or more letters to find a
-                  new city.
+                  The default place opens on Today and when Weather opens. Choose Make
+                  default to change it. Choose a saved place to remove it, or type two or
+                  more letters to find a new city.
                 </p>
               </>
             ) : (

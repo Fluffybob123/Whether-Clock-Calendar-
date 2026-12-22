@@ -23,6 +23,8 @@ import { useForecast } from './useForecast';
 import { useWeatherPlaces } from './useWeatherPlaces';
 import { formatPlaceLabel, formatPlaceRegion } from './weatherFormat';
 import { WeatherNow } from './WeatherNow';
+import { WeatherAlerts } from './WeatherAlerts';
+import { getWeatherAlerts } from './weatherAlerts';
 import './weather.css';
 
 const weatherFeatures = [
@@ -148,10 +150,12 @@ export function WeatherPage() {
   const {
     places,
     selectedPlace,
+    defaultPlaceId,
     storageError,
     addPlace,
     removePlace,
     selectPlace,
+    setDefaultPlace,
     dismissStorageError,
   } = useWeatherPlaces();
   const forecast = useForecast(selectedPlace);
@@ -178,6 +182,13 @@ export function WeatherPage() {
   function handleRemove(place: Place): void {
     const failure = removePlace(place.id);
     if (!failure) showToast(`${place.name} removed.`);
+  }
+
+  function handleSetDefault(placeId: string): string | null {
+    const place = places.find((item) => item.id === placeId);
+    const failure = setDefaultPlace(placeId);
+    if (!failure && place) showToast(`${place.name} is now the default place.`);
+    return failure;
   }
 
   const hasPlaces = places.length > 0;
@@ -333,6 +344,7 @@ export function WeatherPage() {
             <div className="weather-places__chips">
               {places.map((place) => {
                 const active = selectedPlace?.id === place.id;
+                const isDefault = defaultPlaceId === place.id;
                 const subtitle = chipSubtitle(place);
                 return (
                   <button
@@ -340,6 +352,7 @@ export function WeatherPage() {
                     type="button"
                     className={`place-chip${active ? ' is-active' : ''}`}
                     aria-pressed={active}
+                    aria-label={isDefault ? `Default place: ${formatPlaceLabel(place)}` : formatPlaceLabel(place)}
                     onClick={() => selectPlace(place.id)}
                     title={formatPlaceLabel(place)}
                   >
@@ -347,10 +360,25 @@ export function WeatherPage() {
                       <Navigation size={13} aria-hidden="true" />
                     )}
                     <span className="place-chip__name">{place.name}</span>
+                    {isDefault && <span className="place-chip__default">Default</span>}
                     {subtitle && <span className="place-chip__sub">{subtitle}</span>}
                   </button>
                 );
               })}
+            </div>
+            <div className="weather-places__meta">
+              <p className="weather-places__hint">
+                The default place opens on Today and when Weather opens.
+              </p>
+              {selectedPlace && selectedPlace.id !== defaultPlaceId ? (
+                <button
+                  type="button"
+                  className="weather-default-button"
+                  onClick={() => handleSetDefault(selectedPlace.id)}
+                >
+                  Make {selectedPlace.name} the default
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -377,6 +405,10 @@ export function WeatherPage() {
                   onRefresh={forecast.refresh}
                   onRemove={() => handleRemove(selectedPlace)}
                 />
+                <WeatherAlerts
+                  alerts={getWeatherAlerts(forecast.data, temperatureUnit)}
+                  placeName={selectedPlace.name}
+                />
                 <HourlyForecast
                   hours={forecast.data.hourly}
                   placeName={selectedPlace.name}
@@ -395,8 +427,10 @@ export function WeatherPage() {
       {dialogOpen && (
         <PlaceDialog
           places={places}
+          defaultPlaceId={defaultPlaceId}
           onAdd={addPlace}
           onRemove={removePlace}
+          onSetDefault={handleSetDefault}
           onClose={() => setDialogOpen(false)}
         />
       )}

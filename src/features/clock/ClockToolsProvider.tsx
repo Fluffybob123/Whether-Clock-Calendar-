@@ -96,6 +96,9 @@ export interface ClockToolsContextValue {
   stopwatchReset: () => string | null;
   notificationState: NotificationState;
   requestNotifications: () => void;
+  /** Used by the calendar link sync to keep linked alarms and timers in step. */
+  replaceAlarms: (next: Alarm[]) => string | null;
+  replaceTimers: (next: TimerItem[]) => string | null;
 }
 
 const ClockToolsContext = createContext<ClockToolsContextValue | null>(null);
@@ -376,6 +379,7 @@ export function ClockToolsProvider({ children }: { children: ReactNode }) {
       days,
       nextAt: existing.enabled ? computeNextOccurrence(input.time, days, nowMs) : null,
       snoozed: false,
+      calendarLinkNote: null,
       updatedAt: new Date(nowMs).toISOString(),
     };
     return commitAlarms(
@@ -627,6 +631,8 @@ export function ClockToolsProvider({ children }: { children: ReactNode }) {
     stopwatchReset,
     notificationState,
     requestNotifications,
+    replaceAlarms: (next) => commitAlarms(sortAlarms(next)),
+    replaceTimers: (next) => commitTimers(next),
   };
 
   return (

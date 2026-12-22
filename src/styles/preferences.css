@@ -368,3 +368,14 @@
     transition: none;
   }
 }
+
+/* ---------- Text size sample ---------- */
+
+.pref-option__sample--text {
+  min-width: 58px;
+  font-size: 1.15rem;
+}
+
+.pref-option__sample--text-large {
+  font-size: 1.45rem;
+}

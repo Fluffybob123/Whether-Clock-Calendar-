@@ -15,6 +15,8 @@ export interface WorldClocksApi {
   storageError: string | null;
   addCity: (cityId: string) => string | null;
   removeCity: (cityId: string) => string | null;
+  /** Moves a saved city one place earlier (-1) or later (1) in the saved order. */
+  moveCity: (cityId: string, direction: -1 | 1) => string | null;
   dismissStorageError: () => void;
 }
 
@@ -56,6 +58,18 @@ export function useWorldClocks(): WorldClocksApi {
     return commit(idsRef.current.filter((id) => id !== cityId));
   }
 
+  function moveCity(cityId: string, direction: -1 | 1): string | null {
+    const current = idsRef.current;
+    const index = current.indexOf(cityId);
+    if (index < 0) return null;
+    const target = index + direction;
+    if (target < 0 || target >= current.length) return null;
+    const next = [...current];
+    next[index] = current[target];
+    next[target] = cityId;
+    return commit(next);
+  }
+
   const cities = useMemo(
     () =>
       savedIds
@@ -70,6 +84,7 @@ export function useWorldClocks(): WorldClocksApi {
     storageError,
     addCity,
     removeCity,
+    moveCity,
     dismissStorageError: () => setStorageError(null),
   };
 }

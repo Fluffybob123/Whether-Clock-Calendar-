@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Bell, Lock, Repeat2 } from 'lucide-react';
+import { Bell, Link2, Lock, Repeat2 } from 'lucide-react';
 import type { CalendarEvent } from './types';
 import {
   formatDateKeyLong,
@@ -109,9 +109,11 @@ export function WeekView({
                       <span className="week-event__title">{event.title}</span>
                       {(event.repeat !== 'none' ||
                         event.reminders.length > 0 ||
-                        event.source === 'external') && (
+                        event.source === 'external' ||
+                        Boolean(event.link)) && (
                         <span className="week-event__flags" aria-hidden="true">
                           {event.source === 'external' && <Lock size={12} />}
+                          {event.link && <Link2 size={12} />}
                           {event.repeat !== 'none' && <Repeat2 size={12} />}
                           {event.reminders.length > 0 && <Bell size={12} />}
                         </span>

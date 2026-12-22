@@ -280,6 +280,21 @@ const REPEAT_TO_RRULE: Record<Exclude<RepeatRule, 'none'>, string> = {
   yearly: 'RRULE:FREQ=YEARLY',
 };
 
+const RRULE_WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
+
+/** A weekly event with chosen days becomes BYDAY; all other rules use the fixed map. */
+function repeatToRrule(repeat: RepeatRule, repeatDays?: number[]): string | null {
+  if (repeat === 'none') return null;
+  if (repeat === 'weekly' && repeatDays && repeatDays.length > 0) {
+    const days = [...new Set(repeatDays)]
+      .filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
+      .sort((first, second) => first - second)
+      .map((day) => RRULE_WEEKDAYS[day]);
+    if (days.length > 0 && days.length < 7) return `RRULE:FREQ=WEEKLY;BYDAY=${days.join(',')}`;
+  }
+  return REPEAT_TO_RRULE[repeat];
+}
+
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
@@ -343,7 +358,7 @@ export function toGoogleReminders(reminders: number[]): {
  * Pass `includeRecurrence: false` when patching an event that Google owns as a single date.
  */
 export function toGoogleEventBody(
-  event: EventDraft,
+  event: EventDraft & { repeatDays?: number[] },
   options: { includeRecurrence?: boolean } = {},
 ): GoogleEventInput {
   const { start, end } = toGoogleTiming(
@@ -361,7 +376,8 @@ export function toGoogleEventBody(
     reminders: toGoogleReminders(event.reminders),
   };
   if (options.includeRecurrence !== false) {
-    body.recurrence = event.repeat === 'none' ? [] : [REPEAT_TO_RRULE[event.repeat]];
+    const rule = repeatToRrule(event.repeat, event.repeatDays);
+    body.recurrence = rule ? [rule] : [];
   }
   return body;
 }

@@ -9,10 +9,11 @@ import {
 
 export type TemperatureUnit = 'celsius' | 'fahrenheit';
 export type ThemeMode = 'light' | 'dark';
-
+export type TextSize = 'default' | 'large';
 export interface Preferences {
   temperatureUnit: TemperatureUnit;
   theme: ThemeMode;
+  textSize: TextSize;
 }
 
 export const PREFERENCES_STORAGE_KEY = 'whether.preferences.v1';
@@ -20,6 +21,7 @@ export const PREFERENCES_STORAGE_KEY = 'whether.preferences.v1';
 export const DEFAULT_PREFERENCES: Preferences = {
   temperatureUnit: 'celsius',
   theme: 'light',
+  textSize: 'default',
 };
 
 export const PREFERENCES_SAVE_ERROR =
@@ -31,6 +33,10 @@ function isTemperatureUnit(value: unknown): value is TemperatureUnit {
 
 function isThemeMode(value: unknown): value is ThemeMode {
   return value === 'light' || value === 'dark';
+}
+
+function isTextSize(value: unknown): value is TextSize {
+  return value === 'default' || value === 'large';
 }
 
 /** Read saved preferences. Bad or blocked storage falls back to the defaults. */
@@ -49,6 +55,7 @@ export function loadPreferences(): Preferences {
         ? record.temperatureUnit
         : DEFAULT_PREFERENCES.temperatureUnit,
       theme: isThemeMode(record.theme) ? record.theme : DEFAULT_PREFERENCES.theme,
+      textSize: isTextSize(record.textSize) ? record.textSize : DEFAULT_PREFERENCES.textSize,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -64,6 +71,7 @@ export function savePreferences(preferences: Preferences): void {
 }
 
 /** Put the chosen theme on the page and keep the browser bar color in step. */
+
 export function applyTheme(theme: ThemeMode): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.theme = theme;
@@ -71,10 +79,21 @@ export function applyTheme(theme: ThemeMode): void {
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1512' : '#f3f1e9');
 }
 
+/** Scale all rem-based text up when the large text setting is on. */
+export function applyTextSize(textSize: TextSize): void {
+  if (typeof document === 'undefined') return;
+  if (textSize === 'large') {
+    document.documentElement.dataset.textSize = 'large';
+  } else {
+    delete document.documentElement.dataset.textSize;
+  }
+}
+
 interface PreferencesContextValue {
   preferences: Preferences;
   setTemperatureUnit: (unit: TemperatureUnit) => string | null;
   setTheme: (theme: ThemeMode) => string | null;
+  setTextSize: (textSize: TextSize) => string | null;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -90,12 +109,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyTheme(preferences.theme);
-  }, [preferences.theme]);
+    applyTextSize(preferences.textSize);
+  }, [preferences.theme, preferences.textSize]);
 
   function commit(next: Preferences): string | null {
     if (
       next.temperatureUnit === latestRef.current.temperatureUnit &&
-      next.theme === latestRef.current.theme
+      next.theme === latestRef.current.theme &&
+      next.textSize === latestRef.current.textSize
     ) {
       return null;
     }
@@ -104,6 +125,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       latestRef.current = next;
       setPreferences(next);
       applyTheme(next.theme);
+      applyTextSize(next.textSize);
       return null;
     } catch {
       return PREFERENCES_SAVE_ERROR;
@@ -116,6 +138,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         preferences,
         setTemperatureUnit: (unit) => commit({ ...latestRef.current, temperatureUnit: unit }),
         setTheme: (theme) => commit({ ...latestRef.current, theme }),
+        setTextSize: (textSize) => commit({ ...latestRef.current, textSize }),
       }}
     >
       {children}

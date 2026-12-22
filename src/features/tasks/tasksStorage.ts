@@ -65,6 +65,14 @@ function parseTask(value: unknown, fallbackIso: string): Task | null {
 
   const created = readIso(createdAt, fallbackIso);
   const updated = readIso(updatedAt, created);
+  const rawEventId = value.calendarEventId;
+  const calendarEventId =
+    typeof rawEventId === 'string' && rawEventId.length > 0 && rawEventId.length <= 80
+      ? rawEventId
+      : null;
+  const rawNote = value.calendarLinkNote;
+  const calendarLinkNote =
+    typeof rawNote === 'string' && rawNote.trim() ? rawNote.trim().slice(0, 200) : null;
 
   return {
     id,
@@ -81,6 +89,8 @@ function parseTask(value: unknown, fallbackIso: string): Task | null {
     completedAt: done ? readIso(completedAt, updated) : null,
     createdAt: created,
     updatedAt: updated,
+    ...(calendarEventId ? { calendarEventId } : {}),
+    ...(calendarLinkNote ? { calendarLinkNote } : {}),
   };
 }
 

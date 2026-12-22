@@ -26,6 +26,10 @@ export interface Alarm {
   snoozed: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Set when this alarm is shown on the calendar. */
+  calendarEventId?: string | null;
+  /** A short note, for example when a linked calendar event was deleted. */
+  calendarLinkNote?: string | null;
 }
 
 export type TimerStatus = 'running' | 'paused' | 'done';
@@ -42,6 +46,8 @@ export interface TimerItem {
   status: TimerStatus;
   createdAt: string;
   updatedAt: string;
+  /** Set when this timer counts down to a calendar event. */
+  eventId?: string | null;
 }
 
 export interface StopwatchState {

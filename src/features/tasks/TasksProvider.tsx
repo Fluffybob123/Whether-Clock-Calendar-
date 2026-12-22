@@ -55,6 +55,8 @@ interface TasksContextValue {
   lastDeleted: Task | null;
   notificationState: NotificationState;
   requestNotifications: () => void;
+  /** Used by the calendar link sync to keep linked tasks in step. */
+  replaceTasks: (next: Task[]) => string | null;
 }
 
 const SAVE_ERROR =
@@ -245,6 +247,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         ...existing,
         ...value,
         reminderSentAt: timingChanged ? null : existing.reminderSentAt,
+        calendarLinkNote: null,
         updatedAt: new Date().toISOString(),
       };
       const failure = commitTasks(
@@ -263,7 +266,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       const failure = commitTasks(tasksRef.current.filter((task) => task.id !== id));
       if (failure) return failure;
       removeReminder(id);
-      setLastDeleted(existing);
+      // The calendar link sync removes the linked event. Undo brings the task back without it.
+      setLastDeleted({ ...existing, calendarEventId: null, calendarLinkNote: null });
       return null;
     },
     [commitTasks, removeReminder],
@@ -295,7 +299,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       const nowMs = Date.now();
       const iso = new Date(nowMs).toISOString();
       let nextTasks = tasksRef.current.map((task) =>
-        task.id === id ? { ...task, done: true, completedAt: iso, updatedAt: iso } : task,
+        task.id === id
+          ? {
+              ...task,
+              done: true,
+              completedAt: iso,
+              calendarEventId: null,
+              calendarLinkNote: null,
+              updatedAt: iso,
+            }
+          : task,
       );
 
       if (existing.repeat !== 'none') {
@@ -321,6 +334,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
           completedAt: null,
           createdAt: iso,
           updatedAt: iso,
+          // The calendar link follows the repeat to the next task.
+          ...(existing.calendarEventId ? { calendarEventId: existing.calendarEventId } : {}),
         };
         nextTasks = [...nextTasks, nextTask];
       }
@@ -370,6 +385,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       lastDeleted,
       notificationState,
       requestNotifications,
+      replaceTasks: (next: Task[]) => commitTasks(next),
     }),
     [
       tasks,

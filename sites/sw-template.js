@@ -30,7 +30,8 @@ self.addEventListener('activate', (event) => {
 
 async function handleNavigation(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cachedShell = await cache.match(SHELL_URL);
+  // Ignore Vary: proxies may add Vary: Origin, which would miss on reload.
+  const cachedShell = await cache.match(SHELL_URL, { ignoreVary: true });
   try {
     const response = await fetch(request);
     if (response.ok) {
@@ -50,7 +51,7 @@ async function handleNavigation(request) {
 
 async function handleAsset(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
   if (cached) return cached;
   return fetch(request);
 }

@@ -7,12 +7,14 @@ import {
   Palette,
   Sun,
   Thermometer,
+  Type,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import {
   usePreferences,
   type TemperatureUnit,
+  type TextSize,
   type ThemeMode,
 } from '../lib/preferences';
 import { promptInstall, useInstallState } from '../lib/pwa';
@@ -36,6 +38,12 @@ interface ThemeOption {
   icon: LucideIcon;
 }
 
+interface TextSizeOption {
+  value: TextSize;
+  name: string;
+  description: string;
+}
+
 const temperatureOptions: TemperatureOption[] = [
   { value: 'celsius', sample: '20°C', name: 'Celsius', description: '°C · Used in most countries.' },
   {
@@ -51,8 +59,13 @@ const themeOptions: ThemeOption[] = [
   { value: 'dark', name: 'Dark', description: 'Calm, dim surfaces for low light.', icon: Moon },
 ];
 
+const textSizeOptions: TextSizeOption[] = [
+  { value: 'default', name: 'Standard', description: 'The normal text size.' },
+  { value: 'large', name: 'Large', description: 'About 19% larger text across the app.' },
+];
+
 export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
-  const { preferences, setTemperatureUnit, setTheme } = usePreferences();
+  const { preferences, setTemperatureUnit, setTheme, setTextSize } = usePreferences();
   const installState = useInstallState();
   const [error, setError] = useState<string | null>(null);
   const [installNote, setInstallNote] = useState<string | null>(null);
@@ -91,6 +104,10 @@ export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
     setError(setTheme(theme));
   }
 
+  function chooseTextSize(textSize: TextSize): void {
+    setError(setTextSize(textSize));
+  }
+
   async function handleInstall(): Promise<void> {
     setInstallNote(null);
     const outcome = await promptInstall();
@@ -118,8 +135,8 @@ export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
             <p className="eyebrow">Settings</p>
             <h2 id={headingId}>Preferences</h2>
             <p className="preferences-dialog__lead">
-              Choose how Whether shows temperatures and colors. Changes apply at once and stay
-              on this device.
+              Choose how Whether shows temperatures, colors, and text size. Changes apply at
+              once and stay on this device.
             </p>
           </div>
           <button
@@ -217,6 +234,51 @@ export function PreferencesDialog({ onClose }: PreferencesDialogProps) {
                     </span>
                     <span className="pref-option__name">{name} mode</span>
                     <span className="pref-option__desc">{description}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="pref-group" aria-labelledby="pref-text-title">
+            <div className="pref-group__head">
+              <span className="pref-group__icon" aria-hidden="true">
+                <Type size={19} />
+              </span>
+              <div>
+                <h3 id="pref-text-title">Text size</h3>
+                <p id="pref-text-desc">Make text easier to read across every screen.</p>
+              </div>
+            </div>
+
+            <div
+              className="pref-options"
+              role="radiogroup"
+              aria-labelledby="pref-text-title"
+              aria-describedby="pref-text-desc"
+            >
+              {textSizeOptions.map((option) => {
+                const selected = preferences.textSize === option.value;
+                return (
+                  <label key={option.value} className={`pref-option${selected ? ' is-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="text-size"
+                      value={option.value}
+                      checked={selected}
+                      onChange={() => chooseTextSize(option.value)}
+                    />
+                    <span className="pref-option__top">
+                      <span
+                        className={`pref-option__sample pref-option__sample--text${option.value === 'large' ? ' pref-option__sample--text-large' : ''}`}
+                        aria-hidden="true"
+                      >
+                        Aa
+                      </span>
+                      <span className="pref-radio" aria-hidden="true" />
+                    </span>
+                    <span className="pref-option__name">{option.name}</span>
+                    <span className="pref-option__desc">{option.description}</span>
                   </label>
                 );
               })}

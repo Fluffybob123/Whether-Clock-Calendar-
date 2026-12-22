@@ -1,10 +1,14 @@
-import { Globe2, Moon, Sun, Sunset, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, Globe2, Moon, Sun, Sunset, X, type LucideIcon } from 'lucide-react';
 import type { City } from './cities';
 import { getZoneSnapshot, type DayPhase } from './worldTime';
 
 interface WorldClockCardProps {
   city: City;
   now: Date;
+  /** Position in the saved list, from 0. */
+  index: number;
+  total: number;
+  onMove: (city: City, direction: -1 | 1) => void;
   onRemove: (city: City) => void;
 }
 
@@ -14,9 +18,11 @@ const PHASE_ICONS: Record<DayPhase, LucideIcon> = {
   night: Moon,
 };
 
-export function WorldClockCard({ city, now, onRemove }: WorldClockCardProps) {
+export function WorldClockCard({ city, now, index, total, onMove, onRemove }: WorldClockCardProps) {
   const snapshot = getZoneSnapshot(now, city.zone);
   const PhaseIcon = PHASE_ICONS[snapshot.phase];
+  const isFirst = index === 0;
+  const isLast = index >= total - 1;
 
   return (
     <article
@@ -33,15 +39,37 @@ export function WorldClockCard({ city, now, onRemove }: WorldClockCardProps) {
             <p>{city.country}</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="world-card__remove"
-          onClick={() => onRemove(city)}
-          aria-label={`Remove ${city.name}`}
-          title={`Remove ${city.name}`}
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
+        <div className="world-card__controls">
+          <button
+            type="button"
+            className="world-card__move"
+            onClick={() => onMove(city, -1)}
+            disabled={isFirst}
+            aria-label={`Move ${city.name} earlier`}
+            title={isFirst ? `${city.name} is already first` : 'Move earlier'}
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="world-card__move"
+            onClick={() => onMove(city, 1)}
+            disabled={isLast}
+            aria-label={`Move ${city.name} later`}
+            title={isLast ? `${city.name} is already last` : 'Move later'}
+          >
+            <ArrowDown size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="world-card__remove"
+            onClick={() => onRemove(city)}
+            aria-label={`Remove ${city.name}`}
+            title={`Remove ${city.name}`}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <p className="world-card__time">

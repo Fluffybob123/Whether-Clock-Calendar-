@@ -1440,3 +1440,103 @@
     min-width: 68px;
   }
 }
+
+/* ---------- Alarm calendar link ---------- */
+
+.alarm-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.alarm-card__link-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 4px;
+  max-width: 34ch;
+  color: var(--color-ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.alarm-card__link-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-muted);
+}
+
+.alarm-card__note-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.alarm-card__note-dismiss:hover {
+  background: var(--color-bg-deep);
+  color: var(--color-ink);
+}
+
+.icon-button.alarm-card__calendar.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+
+.alarm-link-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-coral-soft);
+  color: var(--color-ink);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .alarm-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .alarm-card__main {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .alarm-card__text {
+    flex: 1;
+  }
+
+  .alarm-card__actions {
+    justify-content: flex-end;
+  }
+
+  .alarm-card__link {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 370px) {
+  .alarm-card {
+    flex-wrap: nowrap;
+  }
+
+  .alarm-card__actions {
+    margin-left: 0;
+  }
+}

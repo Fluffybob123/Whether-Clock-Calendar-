@@ -27,11 +27,12 @@ One calm app for weather, clock, calendar, and tasks. It is built for phones and
 │   │   └── shell.css
 │   ├── components/          Small shared UI parts (brand mark, page header, preferences)
 │   ├── features/
-│   │   ├── today/           Home screen (time, day progress, tasks for today, links to spaces)
+│   │   ├── today/           Home screen (time, weather, today's events and tasks, next alarm or timer, links to spaces)
 │   │   ├── calendar/        Calendar feature, Google sync, and ICS/CalDAV links
-│   │   ├── tasks/           Tasks feature (saved tasks, lists, repeats, reminders)
-│   │   ├── clock/           Clock feature (local clock, alarms, timers, stopwatch, saved world clocks)
-│   │   └── weather/         Weather feature (Open-Meteo places, current conditions, forecast)
+│   │   ├── tasks/           Tasks feature (saved tasks, lists, repeats, reminders, calendar link)
+│   │   ├── clock/           Clock feature (local clock, alarms, timers, stopwatch, world clocks, meeting planner)
+│   │   ├── weather/         Weather feature (Open-Meteo places, current conditions, forecast, weather notices)
+│   │   └── links/           Shared links between events, alarms, tasks, and timers
 │   ├── lib/                 Shared helpers (time formatting, live clock hook, preferences, notifications, native alerts, install prompt)
 │   ├── styles/              Design tokens and base styles
 │   └── main.tsx             App entry
@@ -48,6 +49,10 @@ Each feature owns its page and styles. Shared code does not import feature inter
 ## Tabs
 
 The app has five tabs: **Today, Calendar, Tasks, Clock, and Weather**.
+
+## Today
+
+The Today tab is the home screen. It shows the local time with a day-progress ring, the weather for your default place with a card for each other saved place, today's events, today's tasks, and the next alarm or timer. It also has links to the four spaces. Weather cards use live data when online and the last saved forecast when offline. Linked events show a small link icon.
 
 ## Google Calendar sync
 
@@ -105,6 +110,7 @@ The Tasks page keeps a saved task list for each device. The Today page shows **T
 - **Repeat:** A task can repeat every day, on weekdays, every week, or every month. When you mark a repeating task done, it stays in **Done** and the next task is created with the next due date. Monthly repeats keep the day of the month; if the month is short, the task moves to the last day of that month. If a repeat is overdue, the next task is on the next future date.
 - **Reminders:** A task with a reminder on sends an alert at its due time while Whether is open in a tab. An in-app banner shows **Mark done** and **Dismiss**. If the browser allows notifications, a system notification also appears. Use **Enable notifications** on the Tasks page to ask the browser or phone. Browsers block notifications when permission is denied or not supported; the in-app banner still shows. In the phone app, an open task with a reminder on also sends a phone notification at the due time, even when Whether is closed. A reminder that is more than 15 minutes late does not alert. Changing the due date, due time, or reminder setting lets the reminder alert again.
 - **Today:** **Tasks for today** lists up to four open tasks due today, sorted by time and priority. Mark a task done there, or open the Tasks page to see the rest.
+- **Show on calendar:** Use the calendar button on a task card to show the task as a calendar event, or choose it again to remove the event. A linked task shows **On calendar**. Changes to the task update the event, and changes to the event update the task. When a repeating task is marked done, the next task stays linked and the event moves to the next due date. If the linked event is deleted, the task stays and shows a small note you can dismiss. Deleting the task, or marking a one-time task done, deletes its linked event. A due time of 23:59 cannot be shown on the calendar; use 23:58 or earlier. See [Linked alarms, tasks, events, and timers](#linked-alarms-tasks-events-and-timers).
 - **Saving:** Tasks are saved on the device under `whether.tasks.v1` with up to 200 tasks. Bad data shows a message, and no change is kept when a save fails (storage blocked or full). Tasks also load offline, and reminders run offline while the app is open.
 
 ## Alarms, timers, and stopwatch
@@ -116,10 +122,21 @@ The Clock page has a **Time tools** card with three tabs: **Alarms**, **Timers**
 - **Ringing alert:** When an alarm or timer is due, a pop-up shows **Stop alarm** or **Stop timer**, plus **Snooze 5 min** for alarms or **Add 1 minute** for timers. The app plays a beep pattern with the Web Audio API. Sound stops after 60 seconds or when you stop it; the pop-up stays until you act. If two alerts are due together, the next one waits and shows a note.
 - **Sound and browser notifications:** Browsers need one tap or key press on the page before sound can play. Use **Enable notifications** on the Alarms or Timers tab to let the browser show a system notification when the app is in the background; in the phone app, this asks the phone for notification permission. In an installed web app, the offline worker shows this notification, which also works on Android and iPhone home-screen apps. The notification makes its own sound when the ring tone cannot play. A tap on the notification brings the open app to the front, or opens the Clock page. If the browser or phone blocks or does not support notifications, the note says so. Alerts still show inside the app while it is open.
 - **Alarms:** Choose **Add alarm**, pick a local time and an optional name, and pick **Once**, **Every day**, **Weekdays**, **Weekends**, or single days. Save up to 20 alarms. Use the switch to turn one on or off, or the pencil to change or delete it. A one-time alarm turns off after it rings. A repeating alarm moves to its next chosen day. **Snooze 5 min** rings again 5 minutes later, also for a one-time alarm.
+- **Show on calendar:** Use the calendar button on an alarm card to show the alarm as a calendar event, or choose it again to remove the event. A linked alarm shows **On calendar**. The event copies the alarm time and repeat days, and changes on either side update the other. If the linked event is deleted, the alarm stays and shows a small note you can dismiss. Deleting the alarm deletes its event. A 23:59 alarm cannot be shown on the calendar; set it to 23:58 or earlier. See [Linked alarms, tasks, events, and timers](#linked-alarms-tasks-events-and-timers).
 - **Missed alarms:** If a due alarm was missed while the tab was closed, it rings when you return only when it is no more than 15 minutes late. A one-time alarm then turns off; a repeating alarm moves to its next day. Older missed alarms do not ring: a one-time alarm turns off and a repeating alarm moves ahead.
 - **Timers:** Choose **New timer**, enter a name (optional) and a length from 1 second to 24 hours, or pick a quick length. From the empty list you can also start a 1, 5, 10, or 15 minute timer at once. Run up to 12 timers. Each timer can pause, resume, add 1 minute, reset to its full length, or be deleted. **Start again** runs a finished timer for its full length again. **Add 1 minute** on a finished timer runs it for 60 more seconds. Timers count down while you switch tabs or reload the page. After a reload, a timer that finished in the last 24 hours rings; older ones show **Done**. In the phone app, a running timer also sends a phone notification at its end time, even when Whether is closed.
 - **Stopwatch:** Choose **Start** and **Lap** to record split and total times. Laps show newest first, up to 500. **Pause** freezes the time; **Resume** continues from it. **Reset** clears the time and laps. The stopwatch keeps running when you switch tabs or reload the page.
 - **Saving:** Alarms, timers, and the stopwatch are saved on this device under `whether.clock.alarms.v1`, `whether.clock.timers.v1`, and `whether.clock.stopwatch.v1`. The app checks saved data on load. Bad data falls back to an empty tool with a message. If a save fails (storage blocked or full), the screen keeps the old state and shows an error. A small dot on a tab shows that a tool is active in another tab.
+
+## Linked alarms, tasks, events, and timers
+
+A calendar event can link to one alarm, task, or timer. Both sides stay in step while the app is open, and the link is saved on the device with them.
+
+- **Link from an alarm or task:** Use the calendar button on the alarm or task card to show it on the calendar. It becomes a calendar event with a small link icon. A repeating alarm copies its exact days. A task copies its title, due date, due time, and repeat. Choose the button again to remove the event.
+- **Link from an event:** In the event form, find **Alerts for this event** and choose **Set an alarm**, **Set a reminder**, or **Start a timer**. A new event links when you save it; an existing event links at once. An event keeps one link at a time. A new event in the form can also start with one of these choices already picked.
+- **Keeping in step:** Edit either side and the other changes too: title, date, start time, length, repeat, and reminders. A linked timer counts down to the event start (up to 24 hours ahead) and moves when the event time changes. When a repeating task is marked done, the next task keeps the link and the event moves to the next due date.
+- **Remove or delete:** Choose **Remove link** in the event form, or the calendar button on an alarm or task card, to unlink them; both items stay. Deleting a linked event keeps the alarm, task, or timer and shows a small note on the alarm or task that you can dismiss. Deleting a linked alarm removes its event. Deleting a linked task, or marking a one-time task done, removes its event. Deleting or finishing a linked timer clears only the link.
+- **Limits:** Links work with events saved on this device. Events from Google and from ICS or CalDAV links are read-only for links. A timed event must start by 23:58, so an alarm or task at 23:59 shows a short message instead. An alarm can link only to an event that does not repeat, or repeats daily, weekly, or on weekdays. A timer counts down to the next start of a repeating event and must start within 24 hours. All-day events can link a reminder but need a start time to link an alarm or timer. Editing an event does not turn a linked alarm back on after you switch it off; use the alarm switch for that.
 
 ## World clocks
 
@@ -127,29 +144,39 @@ The Clock page shows your local time beside saved cities around the world.
 
 - Choose **Add city** or a quick-add button to save a city. The city list is bundled with the app and has 250 cities across the world. Search by city, country, common country name (such as USA or UK), or time zone.
 - Each saved city shows its local time with live seconds, its date, a **Tomorrow** or **Yesterday** tag when its date differs from yours, the time difference from your local time, the IANA time zone name, and the current UTC offset.
-- In the city list, choose a city to add it. Choose a saved city again to remove it. On the Clock page, use the remove button on a city card. Up to 24 cities can be saved.
+- In the city list, choose a city to add it. Choose a saved city again to remove it. On the Clock page, use the remove button on a city card. Use the up and down arrow buttons on a city card to change the order. Up to 24 cities can be saved.
+- **Meeting planner:** Below the world clocks, **Plan a meeting** takes a date and time in your local time zone and shows a table with your time and each saved city: local time, time difference, day (with a Tomorrow or Yesterday tag), and whether that time falls in work hours (09:00 to 17:00, Monday to Friday, local time in each place). A summary counts how many places are in work hours. On a narrow screen, scroll the table sideways.
 - Cities are updated every second with the browser's built-in time zone data, so daylight saving changes are included. The app makes no network request for world clocks and needs no account or key.
-- Saved city ids are kept in browser storage under `whether.clock.cities.v1`. If storage is blocked, full, or holds bad data, the page shows a message and keeps the cities already on screen.
+- Saved city ids, in their chosen order, are kept in browser storage under `whether.clock.cities.v1`. If storage is blocked, full, or holds bad data, the page shows a message and keeps the cities already on screen.
 
 ## Weather (Open-Meteo)
 
 The Weather page shows current conditions and a forecast for saved places.
 
 - Choose **Add place** to save up to eight places. Search for a city by name; add a country or region after a comma to narrow the list, for example `Paris, France`. Or choose **Use my location** to save your current position as **My location**.
-- Pick a saved place to make it the active place. The choice stays on the device, so the same place opens next time. Remove the active place with its remove button, or choose a saved place again in the place list to remove it.
+- Pick a saved place to view it. The choice stays on the device, so the same place opens next time. Choose **Make … the default** on the Weather page, or **Make default** in the place list, to set the place that opens on Today and when Weather opens. The first saved place starts as the default. Remove the active place with its remove button, or choose a saved place again in the place list to remove it.
+- **Weather notices:** Above the hourly forecast, the app lists weather notices for the active place, based on the Open-Meteo forecast: thunderstorms, snow or ice, heavy rain, heat (35°C or hotter), hard freeze (−10°C or colder), and strong wind (50 km/h or more). Each notice has a priority. These are forecast notes, not official weather warnings, and the card says so. The free Open-Meteo API does not provide official alerts.
 - Current conditions show the temperature, what it feels like, sky conditions, wind speed and direction, humidity, the chance of rain today, and today's high and low. The hero card changes between light and dark styles for day and night and hints at rain, snow, storm, fog, or cloud.
 - The forecast shows the next 24 hours in the place's local time, then seven days with high and low temperatures, rain chance, sunrise, and sunset. Use the place switcher above the card to move between saved places.
 - Weather and city search come directly from Open-Meteo in the browser. No account, API key, proxy, or new library is needed. The free Open-Meteo API is for non-commercial use, has call limits, and needs attribution. The forecast card links to Open-Meteo.com as **Weather data by Open-Meteo.com**.
 - The next forecast loads when the page opens or the active place changes. **Refresh** fetches it again. It also refreshes every 10 minutes while open, when the connection returns, and when the tab becomes visible if the data is old. If a refresh fails, the last saved forecast stays on screen with a notice and a retry button.
-- Saved places and the active place are kept under `whether.weather.places.v1`. The last good forecast for each place is cached under `whether.weather.forecast.v1`, so a reload shows weather at once and offline visits can still show the last update. Bad or full storage shows a message, and no change is kept.
+- Saved places, the active place, and the default place are kept under `whether.weather.places.v1`. The last good forecast for each place is cached under `whether.weather.forecast.v1`, so a reload shows weather at once and offline visits can still show the last update. Bad or full storage shows a message, and no change is kept.
 
 ## Preferences
 
-Choose **Preferences** in the sidebar, or the sliders button in the top bar on a phone, to set how the app looks and shows temperatures.
+Choose **Preferences** in the sidebar, or the sliders button in the top bar on a phone, to set how the app looks, how large its text is, and how it shows temperatures.
 
-- **Temperature:** Celsius (°C) or Fahrenheit (°F). The choice changes the current temperature, feels like, today's high and low, the hourly cards, and the 7-day forecast on the Weather page. Forecasts stay stored in Celsius and change on screen at once.
+- **Temperature:** Celsius (°C) or Fahrenheit (°F). The choice changes the current temperature, feels like, today's high and low, the hourly cards, the 7-day forecast, weather notices, and the Today weather cards. Forecasts stay stored in Celsius and change on screen at once.
 - **Appearance:** Light mode or Dark mode. Dark mode changes the whole app: Today, Calendar, Tasks, Clock, Weather, cards, menus, and forms. The saved theme applies before the first paint, so dark mode does not flash light.
-- Changes apply at once and stay on the device under `whether.preferences.v1`. If storage is blocked or full, the dialog shows a message and keeps the current settings. Bad saved data falls back to the defaults: Celsius and Light mode.
+- **Text size:** Standard or Large. Large text makes text about 19% bigger on every screen, including dialogs, cards, and tables. The saved size applies before the first paint.
+- Changes apply at once and stay on the device under `whether.preferences.v1`. If storage is blocked or full, the dialog shows a message and keeps the current settings. Bad saved data falls back to the defaults: Celsius, Light mode, and Standard text.
+
+## Accessibility
+
+- **Large text:** Choose **Large** under **Text size** in Preferences. Text grows about 19% on every screen, and cards, tables, and forms wrap to fit.
+- **Keyboard:** Controls use native buttons, links, inputs, and selects. A **Skip to main content** link is the first stop on each page. Focus outlines show on links, buttons, fields, and panels.
+- **Screen readers:** Each page has one main heading and labelled sections. Dialogs open as modal dialogs with a name, and return focus to the button that opened them. Icon-only buttons have labels. Toasts, notes, and errors use live regions, so changes are read aloud. The meeting planner is a table with column and row headers and a caption. Decorative icons are hidden from screen readers.
+- **Errors:** Forms and actions explain what went wrong in plain words and keep your data. A failed save never replaces what is already on screen.
 
 ## Install and offline use
 
@@ -226,12 +253,15 @@ npm run build
 - **Step 2 (done):** calendar events with title, start and end dates, all-day and multi-day events, repeat, reminders, and notes; day, week, month, and list views; events saved in browser storage on the device.
 - **Step 3 (done):** Google sign-in, two-way sync with the primary Google Calendar, background sync, sync-error handling, and saved events kept as the fallback.
 - **Step 4 (done):** other calendars from ICS and CalDAV links, shown with app and Google events. Each has a color, show/hide, refresh, and a read-only event view. Links and cached events stay on the device and are never sent to Google.
-- **Step 5 (done):** world clocks. Save cities, see their live times, dates, time zones, UTC offsets, and time differences from your local time. Cities stay on the device and update every second.
-- **Step 6 (done):** Open-Meteo weather. Save up to eight places by city search or current location, switch between them, and see current conditions, the next 24 hours, and a 7-day forecast. Forecasts show cached data first and keep the last update if a refresh fails.
+- **Step 5 (done):** world clocks. Save cities, see their live times, dates, time zones, UTC offsets, and time differences from your local time. Move cities earlier or later to change their order. A meeting planner compares your time with each saved city in a table with local times, days, time differences, and work hours. Cities stay on the device and update every second.
+- **Step 6 (done):** Open-Meteo weather. Save up to eight places by city search or current location, switch between them, mark one as the default, and see current conditions, forecast-based weather notices, the next 24 hours, and a 7-day forecast. Forecasts show cached data first and keep the last update if a refresh fails.
 - **Preferences (done):** temperature units (Celsius or Fahrenheit) and Light or Dark mode, chosen from the Preferences menu and saved on the device.
 - **Step 7 (done):** alarms, timers, and a stopwatch in the Clock space. Alarms ring once or on chosen days and have a 5-minute snooze. Timers pause, resume, reset, and add a minute. The stopwatch records laps. All three stay on the device, show alerts on any page, and ring while Whether is open, with background notifications where the browser allows them. A closed browser app cannot alert without push messages from a server.
 - **Step 8 (done):** installable web app with offline support. A web app manifest, home screen icons, and an install control in Preferences. A service worker saves the app shell and built files, serves any page offline, and clears old caches. A notice shows when the device is offline.
 - **Step 9 (done):** saved tasks with a title, notes, due date and time, priority, list, repeat, and optional reminder. Add, edit, delete, mark done, and undo a delete. Repeating tasks create the next task when marked done. Reminders alert in the app and by browser notification while the app is open. **Tasks for today** shows on the Today screen. Tasks stay on the device and work offline.
 - **Step 10 (done):** phone wrapper with Capacitor for Android and iOS. Enabled alarms, running timers, and task reminders are scheduled as native local notifications, so they can alert when the app is closed. Phone alerts stay in step with saved alarms, timers, and tasks, snoozed alarms keep their repeat and add a snooze alert, and iPhone keeps the 60 soonest alerts. The wrapper has its own icons, splash screen, and Android notification icon. The native projects were not compiled or tested on a device in this workspace.
+- **Step 9 (links, done):** alarms and tasks have a calendar button to show on the calendar, and events can link an alarm, a reminder, or a timer from the event form. Linked pairs stay in step for title, date, time, repeat, and reminders, including the next task from a repeating task. Deleting a linked event keeps the alarm or task with a small note. Linked timers count down to the event start. Linked events show a small link icon.
+- **Step 10 (Today, done):** the Today home screen shows local weather for the default place with saved place cards, today's events, today's tasks, and the next alarm or timer, next to the local time and day progress.
+- **Step 11 (finish, done):** large text setting, screen reader labels, live regions, and dialog focus handling across the app, plus clear error messages that keep your data.
 - **Google sign-in (done):** Google Calendar sign-in runs on the server with the OAuth authorization code flow. The Google refresh token stays in an encrypted `HttpOnly` cookie, and the server renews the access token, so the app stays signed in without an hourly sign-in. Calendar calls go through the server route `/api/google/...`. The browser no longer loads Google Identity Services. The flow was checked with a stubbed Google server and mocked browser routes; real Google sign-in needs the redirect URIs, secrets, and user type above.
 - **Next:** add the Google Cloud redirect URI and secrets above, then deploy the new build so the live site uses server sign-in. Then build and test the phone app on a device with Android Studio or Xcode (see Phone app).

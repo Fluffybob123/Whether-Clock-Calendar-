@@ -10,6 +10,8 @@ const READ_ERROR = 'Saved places could not be read from this device. You can add
 export interface WeatherPlacesState {
   places: Place[];
   selectedId: string | null;
+  /** The place shown on Today and opened first on Weather. */
+  defaultPlaceId: string | null;
 }
 
 export interface LoadWeatherPlacesResult {
@@ -65,7 +67,7 @@ function parsePlace(value: unknown): Place | null {
 }
 
 export function loadWeatherPlaces(): LoadWeatherPlacesResult {
-  const empty: WeatherPlacesState = { places: [], selectedId: null };
+  const empty: WeatherPlacesState = { places: [], selectedId: null, defaultPlaceId: null };
   try {
     const raw = window.localStorage.getItem(WEATHER_PLACES_KEY);
     if (!raw) return { state: empty, error: null };
@@ -91,9 +93,15 @@ export function loadWeatherPlaces(): LoadWeatherPlacesResult {
     const requestedId = typeof parsed.selectedId === 'string' ? parsed.selectedId : null;
     const selectedId =
       requestedId && seen.has(requestedId) ? requestedId : (places[0]?.id ?? null);
+    const requestedDefault =
+      typeof parsed.defaultPlaceId === 'string' ? parsed.defaultPlaceId : null;
+    const defaultPlaceId =
+      requestedDefault && seen.has(requestedDefault)
+        ? requestedDefault
+        : (selectedId ?? places[0]?.id ?? null);
 
     return {
-      state: { places, selectedId },
+      state: { places, selectedId, defaultPlaceId },
       error:
         skipped > 0 ? 'Some saved places could not be read and were skipped.' : null,
     };
@@ -105,7 +113,12 @@ export function loadWeatherPlaces(): LoadWeatherPlacesResult {
 export function saveWeatherPlaces(state: WeatherPlacesState): void {
   window.localStorage.setItem(
     WEATHER_PLACES_KEY,
-    JSON.stringify({ version: 1, places: state.places, selectedId: state.selectedId }),
+    JSON.stringify({
+      version: 1,
+      places: state.places,
+      selectedId: state.selectedId,
+      defaultPlaceId: state.defaultPlaceId,
+    }),
   );
 }
 

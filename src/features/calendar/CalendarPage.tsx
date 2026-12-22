@@ -8,6 +8,7 @@ import {
   type CalendarColorId,
   type CalendarEvent,
   type EventDraft,
+  type EventLinkKind,
   type ExternalCalendar,
   type ExternalCalendarInput,
   type ViewMode,
@@ -21,7 +22,8 @@ import {
   startOfWeek,
   toLocalDateKey,
 } from './dateUtils';
-import { useCalendarEvents } from './useCalendarEvents';
+import { useCalendarEvents } from './CalendarEventsProvider';
+import { useCalendarLinks } from '../links/CalendarLinksProvider';
 import { useExternalCalendars } from './useExternalCalendars';
 import { useGoogleCalendarSync } from './googleSync';
 import { GoogleSyncBar } from './GoogleSyncBar';
@@ -83,6 +85,7 @@ export function CalendarPage() {
 
   const calendarEvents = useCalendarEvents();
   const { events, storageError, dismissStorageError } = calendarEvents;
+  const links = useCalendarLinks();
   const { sync, pendingCount, connect, disconnect, syncNow, saveEvent, deleteEvent } =
     useGoogleCalendarSync(calendarEvents);
   const {
@@ -109,10 +112,10 @@ export function CalendarPage() {
     [],
   );
 
-  function showToast(message: string): void {
+  function showToast(message: string, durationMs = 3200): void {
     setToast(message);
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
+    toastTimer.current = window.setTimeout(() => setToast(null), durationMs);
   }
 
   function openCreate(dateKey: string = anchorKey): void {
@@ -132,11 +135,33 @@ export function CalendarPage() {
     setView('day');
   }
 
-  async function handleSave(draft: EventDraft, id?: string): Promise<string | null> {
+  async function handleSave(
+    draft: EventDraft,
+    id?: string,
+    pendingLink?: EventLinkKind | null,
+  ): Promise<string | null> {
+    const beforeIds = new Set(calendarEvents.getEvents().map((event) => event.id));
     const saveError = await saveEvent(draft, id);
     if (saveError) return saveError;
+    let savedId: string | null = id ?? null;
+    if (!savedId) {
+      const created = calendarEvents
+        .getEvents()
+        .find((event) => !beforeIds.has(event.id) && event.source === 'local');
+      savedId = created?.id ?? null;
+    }
+    let linkError: string | null = null;
+    if (savedId && pendingLink) {
+      linkError =
+        pendingLink === 'alarm'
+          ? links.linkAlarmToEvent(savedId)
+          : pendingLink === 'task'
+            ? links.linkReminderToEvent(savedId)
+            : links.linkTimerToEvent(savedId);
+    }
     setDialog(null);
-    showToast(id ? 'Event updated.' : 'Event added.');
+    // A saved event stays saved when a link cannot be made, so show that message a little longer.
+    showToast(linkError ?? (id ? 'Event updated.' : 'Event added.'), linkError ? 6500 : 3200);
     return null;
   }
 
@@ -181,6 +206,10 @@ export function CalendarPage() {
   }
 
   const periodNoun = getPeriodNoun(view);
+  const dialogEvent =
+    dialog?.mode === 'edit'
+      ? (events.find((event) => event.id === dialog.event.id) ?? dialog.event)
+      : undefined;
 
   return (
     <div className="page calendar-page">
@@ -342,7 +371,7 @@ export function CalendarPage() {
         <EventDialog
           key={dialog.mode === 'edit' ? dialog.event.id : `new-${dialog.dateKey}`}
           mode={dialog.mode}
-          event={dialog.mode === 'edit' ? dialog.event : undefined}
+          event={dialogEvent}
           initialDate={dialog.mode === 'edit' ? dialog.event.date : dialog.dateKey}
           now={now}
           onClose={() => setDialog(null)}

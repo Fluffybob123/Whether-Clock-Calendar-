@@ -24,6 +24,8 @@ export interface ZoneSnapshot {
 interface ZoneFormatters {
   numeric: Intl.DateTimeFormat;
   date: Intl.DateTimeFormat;
+  weekdayShort: Intl.DateTimeFormat;
+  dateShort: Intl.DateTimeFormat;
 }
 
 const formatterCache = new Map<string, ZoneFormatters>();
@@ -52,6 +54,15 @@ function getFormatters(timeZone: string): ZoneFormatters {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
+      }),
+      weekdayShort: new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        weekday: 'short',
+      }),
+      dateShort: new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        day: 'numeric',
+        month: 'short',
       }),
     };
     formatterCache.set(timeZone, formatters);
@@ -136,4 +147,50 @@ export function getZoneSnapshot(date: Date, timeZone: string): ZoneSnapshot {
     phase,
     dateKey,
   };
+}
+
+/** Work hours used by the meeting planner: 09:00 to 17:00, Monday to Friday, local time. */
+export const WORK_HOURS_START = 9;
+export const WORK_HOURS_END = 17;
+
+const WEEKDAY_BY_SHORT: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+export interface MeetingTime {
+  snapshot: ZoneSnapshot;
+  /** Short weekday in the zone, for example "Tue". */
+  weekdayShort: string;
+  /** Day and month in the zone, for example "22 Dec". */
+  dateShort: string;
+  /** Local hour in the zone, 0 to 23. */
+  hour: number;
+  /** Local minute in the zone, 0 to 59. */
+  minute: number;
+  /** True from 09:00 up to 17:00, Monday to Friday, local time in the zone. */
+  inWorkHours: boolean;
+}
+
+/** Local time, day, difference, and work-hours status for one zone at one moment. */
+export function getMeetingTime(date: Date, timeZone: string): MeetingTime {
+  const snapshot = getZoneSnapshot(date, timeZone);
+  const formatters = getFormatters(timeZone);
+  const weekdayShort = formatters.weekdayShort.format(date);
+  const dateShort = formatters.dateShort.format(date);
+  const hour = Number(snapshot.time.slice(0, 2));
+  const minute = Number(snapshot.time.slice(3, 5));
+  const weekday = WEEKDAY_BY_SHORT[weekdayShort] ?? 0;
+  const minutesOfDay = hour * 60 + minute;
+  const inWorkHours =
+    weekday >= 1 &&
+    weekday <= 5 &&
+    minutesOfDay >= WORK_HOURS_START * 60 &&
+    minutesOfDay < WORK_HOURS_END * 60;
+  return { snapshot, weekdayShort, dateShort, hour, minute, inWorkHours };
 }

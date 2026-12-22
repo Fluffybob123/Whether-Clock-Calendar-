@@ -1,5 +1,6 @@
 import type {
   CalendarEvent,
+  EventLink,
   EventSource,
   EventSyncState,
   ExternalLink,
@@ -55,6 +56,26 @@ function parseExternalLink(value: unknown): ExternalLink | undefined {
   if (typeof location === 'string' && location.length > 0) link.location = location;
   if (recurring === true) link.recurring = true;
   return link;
+}
+
+function parseEventLink(value: unknown): EventLink | undefined {
+  if (!isRecord(value)) return undefined;
+  const { kind, id } = value;
+  if (kind !== 'alarm' && kind !== 'task' && kind !== 'timer') return undefined;
+  if (typeof id !== 'string' || id.length === 0) return undefined;
+  return { kind, id };
+}
+
+/** Weekly repeat days (0 = Sunday to 6 = Saturday). Invalid values are dropped. */
+function parseRepeatDays(value: unknown): number[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const days = new Set<number>();
+  for (const item of value) {
+    if (typeof item !== 'number' || !Number.isInteger(item) || item < 0 || item > 6) return undefined;
+    days.add(item);
+  }
+  if (days.size === 0 || days.size === 7) return undefined;
+  return [...days].sort((first, second) => first - second);
 }
 
 export function parseStoredEvent(value: unknown): CalendarEvent | null {
@@ -118,6 +139,8 @@ export function parseStoredEvent(value: unknown): CalendarEvent | null {
   const syncState = parseSyncState(value.syncState);
   const google = parseGoogleLink(value.google);
   const external = parseExternalLink(value.external);
+  const link = source === 'external' ? undefined : parseEventLink(value.link);
+  const repeatDays = repeat === 'weekly' ? parseRepeatDays(value.repeatDays) : undefined;
   // A Google or external event must keep its link, or the app could not refresh it.
   if (source === 'google' && !google) return null;
   if (source === 'external' && !external) return null;
@@ -137,6 +160,8 @@ export function parseStoredEvent(value: unknown): CalendarEvent | null {
     ...(syncState && source !== 'external' ? { syncState } : {}),
     ...(google && source !== 'external' ? { google } : {}),
     ...(external ? { external } : {}),
+    ...(link ? { link } : {}),
+    ...(repeatDays ? { repeatDays } : {}),
     createdAt,
     updatedAt,
   };
