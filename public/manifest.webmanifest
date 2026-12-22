@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Whether — weather, clock, calendar & tasks",
+  "short_name": "Whether",
+  "description": "Whether brings weather, clock, calendar, and tasks together in one calm app.",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f1e9",
+  "theme_color": "#f3f1e9",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

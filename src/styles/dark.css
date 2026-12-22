@@ -1,0 +1,1061 @@
+/*
+ * Dark theme component styles. Color tokens live in tokens.css.
+ * Every rule starts with :root[data-theme='dark'] so it wins over the light defaults.
+ */
+
+/* Tell the browser which native controls and scrollbars to draw. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  scrollbar-color: #41594d #0e1512;
+}
+
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(900px 520px at 90% -10%, rgba(246, 198, 101, 0.07), transparent 65%),
+    radial-gradient(820px 520px at 8% 108%, rgba(79, 146, 173, 0.09), transparent 62%),
+    var(--color-bg);
+}
+
+:root[data-theme='dark'] ::selection {
+  background: rgba(246, 198, 101, 0.3);
+  color: #fffdf5;
+}
+
+:root[data-theme='dark'] :where(a, button, [tabindex]):focus-visible {
+  outline-color: #9fe0c2;
+}
+
+/* ---------- Shared controls ---------- */
+
+:root[data-theme='dark'] .skip-link {
+  background: #1d5240;
+}
+
+:root[data-theme='dark'] .button--primary,
+:root[data-theme='dark'] .event-dialog .button--primary {
+  background: #266b52;
+  color: #fffdf7;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme='dark'] .button--primary:hover,
+:root[data-theme='dark'] .event-dialog .button--primary:hover {
+  background: #2f7e62;
+}
+
+:root[data-theme='dark'] .info-card {
+  border-color: var(--color-line);
+  background: rgba(23, 33, 28, 0.82);
+}
+
+:root[data-theme='dark'] .info-card__badge {
+  background: var(--color-bg-deep);
+}
+
+:root[data-theme='dark'] .info-card--amber .info-card__icon {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .info-card--coral .info-card__icon {
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .info-card--sky .info-card__icon {
+  color: #8fc9df;
+}
+
+/* ---------- App shell ---------- */
+
+:root[data-theme='dark'] .sidebar {
+  background: rgba(15, 22, 18, 0.92);
+}
+
+:root[data-theme='dark'] .sidebar-link:hover {
+  background: rgba(133, 213, 177, 0.1);
+}
+
+:root[data-theme='dark'] .sidebar-link.is-active {
+  background: linear-gradient(135deg, #266b52 0%, #1b4c3a 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='dark'] .sidebar-clock {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme='dark'] .mobile-topbar {
+  background: rgba(14, 21, 18, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='dark'] .mobile-topbar__time {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-ink-soft);
+}
+
+:root[data-theme='dark'] .prefs-trigger--icon {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='dark'] .bottom-nav {
+  background: rgba(23, 33, 28, 0.96);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .bottom-nav__link.is-active {
+  color: var(--color-primary);
+}
+
+/* ---------- Today ---------- */
+
+:root[data-theme='dark'] .today-hero {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme='dark'] .space-card {
+  border-color: var(--color-line);
+}
+
+:root[data-theme='dark'] .space-card::after {
+  opacity: 0.42;
+}
+
+:root[data-theme='dark'] .space-card--calendar {
+  --accent: #85d5b1;
+  --accent-soft: #1b3a2d;
+}
+
+:root[data-theme='dark'] .space-card--tasks {
+  --accent: #f4a58a;
+  --accent-soft: #38201a;
+}
+
+:root[data-theme='dark'] .space-card--clock {
+  --accent: #f2c571;
+  --accent-soft: #3a2f1b;
+}
+
+:root[data-theme='dark'] .space-card--weather {
+  --accent: #8fc9df;
+  --accent-soft: #16303c;
+}
+
+/* ---------- Alerts, toasts, dialogs ---------- */
+
+:root[data-theme='dark'] .weather-alert,
+:root[data-theme='dark'] .world-alert,
+:root[data-theme='dark'] .calendar-alert {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .weather-alert > svg,
+:root[data-theme='dark'] .world-alert > svg,
+:root[data-theme='dark'] .calendar-alert > svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .weather-alert__dismiss:hover,
+:root[data-theme='dark'] .world-alert__dismiss:hover,
+:root[data-theme='dark'] .calendar-alert__dismiss:hover {
+  background: rgba(240, 148, 118, 0.16);
+}
+
+:root[data-theme='dark'] .weather-toast,
+:root[data-theme='dark'] .clock-toast,
+:root[data-theme='dark'] .calendar-toast {
+  background: #1d5240;
+  color: #fffdf7;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .place-dialog,
+:root[data-theme='dark'] .city-dialog,
+:root[data-theme='dark'] .event-dialog,
+:root[data-theme='dark'] .preferences-dialog {
+  border-color: var(--color-line);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.58);
+}
+
+:root[data-theme='dark'] .place-dialog::backdrop,
+:root[data-theme='dark'] .city-dialog::backdrop,
+:root[data-theme='dark'] .event-dialog::backdrop,
+:root[data-theme='dark'] .preferences-dialog::backdrop {
+  background: rgba(4, 9, 7, 0.68);
+}
+
+:root[data-theme='dark'] .place-dialog__error,
+:root[data-theme='dark'] .city-dialog__error,
+:root[data-theme='dark'] .event-dialog__error,
+:root[data-theme='dark'] .preferences-dialog__error {
+  background: var(--color-coral-soft);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .place-dialog__error svg,
+:root[data-theme='dark'] .city-dialog__error svg,
+:root[data-theme='dark'] .event-dialog__error svg,
+:root[data-theme='dark'] .preferences-dialog__error svg {
+  color: #f2a184;
+}
+
+/* ---------- Form fields and options ---------- */
+
+:root[data-theme='dark'] .form-field input[type='text'],
+:root[data-theme='dark'] .form-field input[type='url'],
+:root[data-theme='dark'] .form-field input[type='date'],
+:root[data-theme='dark'] .form-field input[type='time'],
+:root[data-theme='dark'] .form-field select,
+:root[data-theme='dark'] .form-field textarea,
+:root[data-theme='dark'] .city-dialog__search-field input,
+:root[data-theme='dark'] .place-dialog__search-field input {
+  border-color: var(--color-line-strong);
+  background: #0f1713;
+  color: var(--color-ink);
+}
+
+:root[data-theme='dark'] .form-field input::placeholder,
+:root[data-theme='dark'] .form-field textarea::placeholder {
+  color: #8f9e95;
+}
+
+:root[data-theme='dark'] .place-option,
+:root[data-theme='dark'] .city-option,
+:root[data-theme='dark'] .source-kind__option,
+:root[data-theme='dark'] .reminder-chip,
+:root[data-theme='dark'] .source-color {
+  border-color: var(--color-line);
+  background: #1d2923;
+}
+
+:root[data-theme='dark'] .place-option:hover {
+  border-color: rgba(121, 189, 217, 0.45);
+  background: #1c2a24;
+}
+
+:root[data-theme='dark'] .city-option:hover,
+:root[data-theme='dark'] .source-kind__option:hover {
+  border-color: rgba(133, 213, 177, 0.45);
+  background: #1c2a24;
+}
+
+:root[data-theme='dark'] .place-option.is-saved {
+  border-color: rgba(121, 189, 217, 0.38);
+  background: rgba(121, 189, 217, 0.13);
+}
+
+:root[data-theme='dark'] .city-option.is-saved {
+  border-color: rgba(133, 213, 177, 0.38);
+  background: rgba(133, 213, 177, 0.12);
+}
+
+:root[data-theme='dark'] .place-option.is-saved .place-option__icon {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme='dark'] .place-option.is-saved .place-option__action {
+  background: rgba(255, 255, 255, 0.08);
+  color: #bfe2ef;
+}
+
+:root[data-theme='dark'] .city-option.is-saved .city-option__icon {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='dark'] .city-option.is-saved .city-option__action {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--color-primary-deep);
+}
+
+:root[data-theme='dark'] .place-dialog__close:hover {
+  color: #cfe9f3;
+}
+
+:root[data-theme='dark'] .place-dialog__loading {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .place-dialog__hint-icon {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .place-dialog__failure > svg {
+  color: #8fc9df;
+}
+
+:root[data-theme='dark'] .place-dialog__failure[role='alert'] > svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .place-locate {
+  border-color: rgba(121, 189, 217, 0.34);
+  background: linear-gradient(135deg, rgba(22, 48, 60, 0.9), rgba(23, 33, 28, 0.94));
+  color: #d3ebf4;
+}
+
+:root[data-theme='dark'] .place-locate:hover:not(:disabled) {
+  border-color: #79bdd9;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme='dark'] .place-locate__icon {
+  background: rgba(121, 189, 217, 0.16);
+  color: #9fd3ea;
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .reminder-chip:hover {
+  border-color: rgba(133, 213, 177, 0.36);
+  background: #1c2a24;
+}
+
+:root[data-theme='dark'] .reminder-chip.is-selected,
+:root[data-theme='dark'] .reminder-chip.is-selected:hover,
+:root[data-theme='dark'] .source-kind__option.is-selected,
+:root[data-theme='dark'] .source-kind__option.is-selected:hover {
+  border-color: rgba(133, 213, 177, 0.5);
+  background: var(--color-primary-soft);
+}
+
+:root[data-theme='dark'] .source-color:hover,
+:root[data-theme='dark'] .source-color.is-selected {
+  border-color: var(--cal-color);
+  background: var(--cal-soft);
+}
+
+:root[data-theme='dark'] .source-color.is-selected {
+  box-shadow: inset 0 0 0 1px var(--cal-color);
+}
+
+:root[data-theme='dark'] .reminder-chip:has(input:focus-visible),
+:root[data-theme='dark'] .source-kind__option:has(input:focus-visible),
+:root[data-theme='dark'] .source-color:has(input:focus-visible) {
+  outline-color: #9fe0c2;
+}
+
+/* ---------- Weather ---------- */
+
+:root[data-theme='dark'] .weather-hero,
+:root[data-theme='dark'] .weather-loading {
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(111, 169, 195, 0.2) 0%, rgba(111, 169, 195, 0) 55%),
+    linear-gradient(135deg, #152b33 0%, #17312d 52%, #2b2a22 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme='dark'] .weather-hero::before {
+  opacity: 0.25;
+}
+
+:root[data-theme='dark'] .weather-hero::after {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme='dark'] .weather-badge {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #bfe2ef;
+}
+
+:root[data-theme='dark'] .weather-hero h2 {
+  color: #f4f7f3;
+}
+
+:root[data-theme='dark'] .weather-hero__copy > p {
+  color: #c6d8dc;
+}
+
+:root[data-theme='dark'] .weather-tags span {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: #b9d5df;
+}
+
+:root[data-theme='dark'] .weather-art__svg {
+  filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.3));
+}
+
+:root[data-theme='dark'] .weather-loading__pin {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .weather-loading h2 {
+  color: #f4f7f3;
+}
+
+:root[data-theme='dark'] .weather-loading__head p:last-child {
+  color: #c6d8dc;
+}
+
+:root[data-theme='dark'] .weather-loading__status {
+  color: #bfe2ef;
+}
+
+:root[data-theme='dark'] .weather-loading__temp,
+:root[data-theme='dark'] .weather-loading__tiles span {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.2) 37%,
+    rgba(255, 255, 255, 0.08) 63%
+  );
+  background-size: 400% 100%;
+}
+
+:root[data-theme='dark'] .weather-places {
+  background: rgba(23, 33, 28, 0.8);
+}
+
+:root[data-theme='dark'] .place-chip {
+  border-color: rgba(121, 189, 217, 0.22);
+  background: rgba(121, 189, 217, 0.11);
+  color: var(--color-ink-soft);
+}
+
+:root[data-theme='dark'] .place-chip:hover {
+  border-color: rgba(121, 189, 217, 0.5);
+  background: rgba(121, 189, 217, 0.19);
+}
+
+:root[data-theme='dark'] .place-chip.is-active {
+  border-color: #2b7794;
+  background: #256f8b;
+  color: #fffdf7;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme='dark'] .weather-now {
+  --wn-ink: #f2f7f6;
+  --wn-soft: #c7d9dd;
+  --wn-muted: #a6c0c8;
+  --wn-link: #9bd6eb;
+  --wn-tile-bg: rgba(255, 255, 255, 0.07);
+  --wn-tile-border: rgba(255, 255, 255, 0.14);
+  --wn-tile-icon: #9fd3e6;
+  --wn-action-bg: rgba(255, 255, 255, 0.08);
+  --wn-action-border: rgba(255, 255, 255, 0.16);
+  --wn-action-hover: rgba(255, 255, 255, 0.16);
+  --wn-icon-bg: rgba(255, 255, 255, 0.07);
+  --wn-icon-ink: #cfe6f0;
+  --wn-divider: rgba(255, 255, 255, 0.14);
+  --wn-dots: rgba(255, 255, 255, 0.16);
+  --wn-orb: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(121, 189, 217, 0.22) 0%, rgba(121, 189, 217, 0) 55%),
+    linear-gradient(135deg, #152b38 0%, #18333c 52%, #1e3c46 100%);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme='dark'] .weather-now--night {
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(111, 169, 195, 0.24) 0%, rgba(111, 169, 195, 0) 55%),
+    linear-gradient(135deg, #10202d 0%, #142b3c 48%, #1b3c4f 100%);
+}
+
+:root[data-theme='dark'] .weather-now--night.weather-now--rain,
+:root[data-theme='dark'] .weather-now--night.weather-now--storm {
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(111, 169, 195, 0.18) 0%, rgba(111, 169, 195, 0) 55%),
+    linear-gradient(135deg, #0e1c27 0%, #122936 48%, #183746 100%);
+}
+
+:root[data-theme='dark'] .weather-now--day.weather-now--clear .weather-now__icon {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .weather-now__notice {
+  border-color: rgba(255, 183, 156, 0.35);
+  background: rgba(160, 70, 44, 0.32);
+  color: #ffe2d6;
+}
+
+:root[data-theme='dark'] .weather-now__notice > svg {
+  color: #ffc7b3;
+}
+
+:root[data-theme='dark'] .weather-now__retry:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='dark'] .hourly-strip {
+  scrollbar-color: rgba(121, 189, 217, 0.5) transparent;
+}
+
+:root[data-theme='dark'] .hourly-strip::-webkit-scrollbar-thumb {
+  background: rgba(121, 189, 217, 0.38);
+}
+
+:root[data-theme='dark'] .hour-card.is-now {
+  border-color: rgba(121, 189, 217, 0.45);
+  background: linear-gradient(180deg, #1a313b, #1b2621);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme='dark'] .hour-card.is-now .hour-card__time {
+  color: #9bd6eb;
+}
+
+:root[data-theme='dark'] .hour-card__icon,
+:root[data-theme='dark'] .daily-row__icon {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .hour-card__icon--clear,
+:root[data-theme='dark'] .daily-row__icon--clear {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .hour-card__icon--cloud,
+:root[data-theme='dark'] .daily-row__icon--cloud {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .hour-card__icon--rain,
+:root[data-theme='dark'] .hour-card__icon--storm,
+:root[data-theme='dark'] .daily-row__icon--rain,
+:root[data-theme='dark'] .daily-row__icon--storm {
+  background: #182a35;
+  color: #a6d2ea;
+}
+
+:root[data-theme='dark'] .hour-card__icon--snow,
+:root[data-theme='dark'] .daily-row__icon--snow {
+  background: #1a2c36;
+  color: #b5daec;
+}
+
+:root[data-theme='dark'] .hour-card__icon--fog,
+:root[data-theme='dark'] .daily-row__icon--fog {
+  color: #b9c7c3;
+}
+
+:root[data-theme='dark'] .hour-card__icon--night {
+  background: #1c2638;
+  color: #b8c7ea;
+}
+
+:root[data-theme='dark'] .daily-row.is-today {
+  background: linear-gradient(90deg, rgba(121, 189, 217, 0.12), rgba(121, 189, 217, 0) 72%);
+}
+
+:root[data-theme='dark'] .daily-row:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme='dark'] .daily-row.is-today:hover {
+  background-color: rgba(121, 189, 217, 0.1);
+}
+
+:root[data-theme='dark'] .daily-row__rain,
+:root[data-theme='dark'] .hour-card__rain {
+  color: #8fc9df;
+}
+
+:root[data-theme='dark'] .daily-row__track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='dark'] .daily-row__sun span:first-child svg {
+  color: #e7b85b;
+}
+
+:root[data-theme='dark'] .daily-row__sun span:last-child svg {
+  color: #f0946e;
+}
+
+:root[data-theme='dark'] .weather-error__pin {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .weather-error__icon {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .weather-error__remove:hover {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+/* ---------- Clock ---------- */
+
+:root[data-theme='dark'] .clock-local,
+:root[data-theme='dark'] .world-card {
+  border-color: var(--color-line);
+}
+
+:root[data-theme='dark'] .world-empty__icon {
+  box-shadow: inset 0 0 0 1px rgba(133, 213, 177, 0.16);
+}
+
+:root[data-theme='dark'] .world-card__badge {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .world-card--dusk .world-card__badge {
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .world-card--night .world-card__badge {
+  background: #1c2b44;
+  color: #b9d0f0;
+}
+
+:root[data-theme='dark'] .world-card__day {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .world-card__remove:hover {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+/* ---------- Calendar ---------- */
+
+:root[data-theme='dark'] .calendar-panel,
+:root[data-theme='dark'] .google-bar,
+:root[data-theme='dark'] .external-bar {
+  border-color: var(--color-line);
+}
+
+:root[data-theme='dark'] .view-switch__button.is-active {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='dark'] .month-cell.is-outside {
+  background: rgba(9, 15, 12, 0.45);
+}
+
+:root[data-theme='dark'] .month-cell.is-today .month-cell__date-number,
+:root[data-theme='dark'] .week-day.is-today .week-day__num {
+  background: #266b52;
+  color: #fffdf7;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme='dark'] .month-cell.is-today .month-cell__date:hover .month-cell__date-number,
+:root[data-theme='dark'] .week-day.is-today .week-day__header:hover .week-day__num {
+  background: #2f7e62;
+  color: #fffdf7;
+}
+
+:root[data-theme='dark'] .month-event:hover {
+  background: #244539;
+}
+
+:root[data-theme='dark'] .month-event--google {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .month-event--google:hover {
+  background: #1a3544;
+}
+
+:root[data-theme='dark'] .month-event--external {
+  color: var(--cal-strong);
+}
+
+:root[data-theme='dark'] .month-event--external:hover {
+  background: var(--cal-hover);
+}
+
+:root[data-theme='dark'] .week-event {
+  border-top-color: rgba(133, 213, 177, 0.2);
+  border-right-color: rgba(133, 213, 177, 0.2);
+  border-bottom-color: rgba(133, 213, 177, 0.2);
+}
+
+:root[data-theme='dark'] .week-event--external {
+  border-left-color: var(--cal-color);
+}
+
+:root[data-theme='dark'] .week-event:hover {
+  background: #234536;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme='dark'] .week-event--google {
+  border-top-color: rgba(121, 189, 217, 0.24);
+  border-right-color: rgba(121, 189, 217, 0.24);
+  border-bottom-color: rgba(121, 189, 217, 0.24);
+  border-left-color: #79bdd9;
+}
+
+:root[data-theme='dark'] .week-event--google:hover {
+  background: #1a3544;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme='dark'] .week-event--external:hover {
+  background: var(--cal-hover);
+  box-shadow: 0 8px 18px var(--cal-shadow);
+}
+
+:root[data-theme='dark'] .week-event--google .week-event__time,
+:root[data-theme='dark'] .week-event--google .week-event__flags,
+:root[data-theme='dark'] .week-event--google .week-event__span,
+:root[data-theme='dark'] .agenda-event__google {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .agenda-event:hover {
+  border-color: rgba(133, 213, 177, 0.45);
+}
+
+:root[data-theme='dark'] .agenda-event--external:hover {
+  border-color: var(--cal-border);
+  box-shadow: 0 10px 22px var(--cal-shadow);
+}
+
+:root[data-theme='dark'] .list-day__today {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .google-bar__icon {
+  color: #9fd3ea;
+}
+
+:root[data-theme='dark'] .google-bar.is-warn .google-bar__icon {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .google-bar.is-error .google-bar__icon {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .google-bar.is-error .google-bar__status {
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .google-bar .google-bar__quiet:hover,
+:root[data-theme='dark'] .event-dialog .button--ghost:hover {
+  background: rgba(133, 213, 177, 0.1);
+}
+
+:root[data-theme='dark'] .calendar-button--danger,
+:root[data-theme='dark'] .event-dialog .button--danger {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .event-dialog .button--danger:hover {
+  border-color: var(--color-coral);
+  background: var(--color-coral-soft);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .event-dialog__source {
+  color: #cfe9f3;
+}
+
+:root[data-theme='dark'] .external-event-dialog .event-dialog__source--external {
+  color: var(--cal-strong);
+}
+
+:root[data-theme='dark'] .calendar-source-dialog .event-dialog__source--external {
+  background: #2a241d;
+  color: #ecdcc7;
+}
+
+:root[data-theme='dark'] .calendar-source-dialog .event-dialog__source--external svg {
+  color: #d3ad78;
+}
+
+/* Calendar link colors: deeper soft fills and lighter text for dark surfaces. */
+:root[data-theme='dark'] .external-color--berry {
+  --cal-strong: #f6bcd6;
+  --cal-color: #e58bb5;
+  --cal-soft: #3a2230;
+  --cal-hover: #4a2a3c;
+  --cal-border: rgba(229, 139, 181, 0.34);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-color--amber {
+  --cal-strong: #f6d391;
+  --cal-color: #e8b45a;
+  --cal-soft: #3a2e18;
+  --cal-hover: #4a3a1d;
+  --cal-border: rgba(232, 180, 90, 0.34);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-color--violet {
+  --cal-strong: #d3c4f7;
+  --cal-color: #b29bea;
+  --cal-soft: #2c2448;
+  --cal-hover: #382d5c;
+  --cal-border: rgba(178, 155, 234, 0.36);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-color--teal {
+  --cal-strong: #a1e4df;
+  --cal-color: #63c9c4;
+  --cal-soft: #143638;
+  --cal-hover: #1a4547;
+  --cal-border: rgba(99, 201, 196, 0.34);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-color--indigo {
+  --cal-strong: #bfcffb;
+  --cal-color: #8fa9ee;
+  --cal-soft: #1f2a4a;
+  --cal-hover: #27355c;
+  --cal-border: rgba(143, 169, 238, 0.36);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-color--coral {
+  --cal-strong: #ffc2ad;
+  --cal-color: #f09578;
+  --cal-soft: #3c251e;
+  --cal-hover: #4c2e25;
+  --cal-border: rgba(240, 149, 120, 0.34);
+  --cal-shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .external-bar__icon {
+  background: linear-gradient(135deg, #33261f, #2a2338);
+  color: #d3b6f0;
+}
+
+:root[data-theme='dark'] .external-item:hover {
+  background: #1d2923;
+}
+
+:root[data-theme='dark'] .external-item__meta svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .external-item__meta.is-error {
+  color: #ffd9cc;
+}
+
+/* ---------- Clock tools: alarms, timers, stopwatch ---------- */
+
+:root[data-theme='dark'] .clock-tab:hover {
+  background: rgba(133, 213, 177, 0.1);
+  color: var(--color-primary-deep);
+}
+
+:root[data-theme='dark'] .clock-tab.is-active {
+  background: linear-gradient(135deg, #266b52 0%, #1b4c3a 100%);
+  color: #fffdf7;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='dark'] .clock-tab.is-active:hover {
+  background: linear-gradient(135deg, #2f7e62 0%, #235c45 100%);
+  color: #fffdf7;
+}
+
+:root[data-theme='dark'] .tool-empty__icon--amber {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .switch__thumb {
+  background: #e9f1ec;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .tool-note__button {
+  background: #266b52;
+}
+
+:root[data-theme='dark'] .tool-note__button:hover {
+  background: #2f7e62;
+}
+
+:root[data-theme='dark'] .icon-button--danger:hover {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .clock-tools .button--ghost:hover:not(:disabled),
+:root[data-theme='dark'] .clock-dialog .button--ghost:hover:not(:disabled) {
+  background: rgba(133, 213, 177, 0.1);
+  color: var(--color-ink);
+}
+
+:root[data-theme='dark'] .clock-dialog .button--danger {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .clock-dialog .button--danger:hover:not(:disabled) {
+  border-color: var(--color-coral);
+  background: var(--color-coral-soft);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .timer-card--paused .timer-card__badge {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .timer-card--done .timer-card__badge {
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .clock-dialog {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.58);
+}
+
+:root[data-theme='dark'] .clock-dialog::backdrop {
+  background: rgba(4, 9, 7, 0.68);
+}
+
+:root[data-theme='dark'] .clock-dialog__error {
+  border-color: rgba(240, 148, 118, 0.34);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .clock-dialog__error svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .ring-dialog {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='dark'] .ring-dialog::backdrop {
+  background: rgba(4, 9, 7, 0.72);
+}
+
+:root[data-theme='dark'] .ring-dialog__icon {
+  background: var(--color-surface);
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .ring-dialog--timer .ring-dialog__icon {
+  color: #f4a58a;
+}
+
+/* ---------- Tasks ---------- */
+
+:root[data-theme='dark'] .tasks-alert {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .tasks-alert svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .tasks-alert__dismiss:hover {
+  background: rgba(240, 148, 118, 0.16);
+}
+
+:root[data-theme='dark'] .tasks-group--overdue .tasks-group__count {
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .task-priority--high {
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .task-priority--medium {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .task-card.is-overdue {
+  border-color: rgba(240, 148, 118, 0.42);
+}
+
+:root[data-theme='dark'] .task-card__due.is-overdue,
+:root[data-theme='dark'] .today-task__time.is-overdue {
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .task-icon-button--danger:hover {
+  border-color: var(--color-coral);
+  background: var(--color-coral-soft);
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .task-undo {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .task-reminder {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme='dark'] .task-reminder__icon {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .task-reminder__error {
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .task-dialog {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.58);
+}
+
+:root[data-theme='dark'] .task-dialog::backdrop {
+  background: rgba(4, 9, 7, 0.68);
+}
+
+:root[data-theme='dark'] .task-dialog__error {
+  border-color: rgba(240, 148, 118, 0.34);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .task-dialog__error svg {
+  color: #f2a184;
+}
+
+:root[data-theme='dark'] .task-dialog .button--ghost:hover:not(:disabled) {
+  background: rgba(133, 213, 177, 0.1);
+  color: var(--color-ink);
+}
+
+:root[data-theme='dark'] .task-dialog .button--danger {
+  border-color: rgba(240, 148, 118, 0.38);
+  color: #f4a58a;
+}
+
+:root[data-theme='dark'] .task-dialog .button--danger:hover:not(:disabled) {
+  border-color: var(--color-coral);
+  background: var(--color-coral-soft);
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .task-choice--medium.is-selected {
+  color: #f2c571;
+}
+
+:root[data-theme='dark'] .task-choice--high.is-selected {
+  color: #ffd9cc;
+}
+
+:root[data-theme='dark'] .today-tasks {
+  border-color: var(--color-line);
+}
+
+:root[data-theme='dark'] .today-tasks__error {
+  border-color: rgba(240, 148, 118, 0.34);
+  color: #ffd9cc;
+}
+
+/* ---------- Offline notice ---------- */
+
+:root[data-theme='dark'] .offline-notice svg {
+  color: var(--color-sun);
+}
