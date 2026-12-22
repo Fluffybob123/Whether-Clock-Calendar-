@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import type { Place } from './types';
 import {
   loadWeatherPlaces,
@@ -24,11 +24,15 @@ export interface WeatherPlacesApi {
   dismissStorageError: () => void;
 }
 
+const WeatherPlacesContext = createContext<WeatherPlacesApi | null>(null);
+
 /**
- * Owns the saved weather places and the active place. A change is kept only
- * after the save succeeds, so the screen and stored data stay together.
+ * Owns the saved weather places and the active place for the whole app, so
+ * Today, Weather, and the first-launch location request see the same list.
+ * A change is kept only after the save succeeds, so the screen and stored
+ * data stay together.
  */
-export function useWeatherPlaces(): WeatherPlacesApi {
+export function WeatherPlacesProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(() => loadWeatherPlaces());
   const [state, setState] = useState<WeatherPlacesState>(loaded.state);
   const [storageError, setStorageError] = useState<string | null>(loaded.error);
@@ -96,17 +100,31 @@ export function useWeatherPlaces(): WeatherPlacesApi {
   const defaultPlace =
     state.places.find((item) => item.id === state.defaultPlaceId) ?? selectedPlace;
 
-  return {
-    places: state.places,
-    selectedId: state.selectedId,
-    selectedPlace,
-    defaultPlaceId: state.defaultPlaceId,
-    defaultPlace,
-    storageError,
-    addPlace,
-    removePlace,
-    selectPlace,
-    setDefaultPlace,
-    dismissStorageError: () => setStorageError(null),
-  };
+  return (
+    <WeatherPlacesContext.Provider
+      value={{
+        places: state.places,
+        selectedId: state.selectedId,
+        selectedPlace,
+        defaultPlaceId: state.defaultPlaceId,
+        defaultPlace,
+        storageError,
+        addPlace,
+        removePlace,
+        selectPlace,
+        setDefaultPlace,
+        dismissStorageError: () => setStorageError(null),
+      }}
+    >
+      {children}
+    </WeatherPlacesContext.Provider>
+  );
+}
+
+export function useWeatherPlaces(): WeatherPlacesApi {
+  const context = useContext(WeatherPlacesContext);
+  if (!context) {
+    throw new Error('useWeatherPlaces must be used inside WeatherPlacesProvider.');
+  }
+  return context;
 }

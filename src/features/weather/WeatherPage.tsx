@@ -20,7 +20,7 @@ import { HourlyForecast } from './HourlyForecast';
 import { PlaceDialog } from './PlaceDialog';
 import type { Place } from './types';
 import { useForecast } from './useForecast';
-import { useWeatherPlaces } from './useWeatherPlaces';
+import { useWeatherPlaces } from './WeatherPlacesProvider';
 import { formatPlaceLabel, formatPlaceRegion } from './weatherFormat';
 import { WeatherNow } from './WeatherNow';
 import { WeatherAlerts } from './WeatherAlerts';

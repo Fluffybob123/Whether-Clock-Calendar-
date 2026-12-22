@@ -4,7 +4,7 @@ import { ArrowUpRight, CloudSun, MapPin } from 'lucide-react';
 import { usePreferences } from '../../lib/preferences';
 import type { Forecast, Place } from './types';
 import { useForecast } from './useForecast';
-import { useWeatherPlaces } from './useWeatherPlaces';
+import { useWeatherPlaces } from './WeatherPlacesProvider';
 import { getWeatherInfo } from './weatherCodes';
 import { loadCachedForecast } from './weatherStorage';
 import {

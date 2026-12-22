@@ -2,6 +2,7 @@ import type { Forecast, Place } from './types';
 
 export const WEATHER_PLACES_KEY = 'whether.weather.places.v1';
 export const WEATHER_FORECAST_CACHE_KEY = 'whether.weather.forecast.v1';
+export const WEATHER_LOCATION_PROMPT_KEY = 'whether.weather.locationPrompt.v1';
 export const MAX_WEATHER_PLACES = 8;
 const CACHE_LIMIT = 12;
 
@@ -107,6 +108,21 @@ export function loadWeatherPlaces(): LoadWeatherPlacesResult {
     };
   } catch {
     return { state: empty, error: READ_ERROR };
+  }
+}
+
+/**
+ * Tells whether the app should ask for the device location now. It records the
+ * ask at once, so the app asks only one time. A saved place, a past ask, or
+ * blocked storage all skip the ask.
+ */
+export function claimFirstLaunchLocationPrompt(hasSavedPlaces: boolean): boolean {
+  try {
+    if (window.localStorage.getItem(WEATHER_LOCATION_PROMPT_KEY) !== null) return false;
+    window.localStorage.setItem(WEATHER_LOCATION_PROMPT_KEY, 'asked');
+    return !hasSavedPlaces;
+  } catch {
+    return false;
   }
 }
 
